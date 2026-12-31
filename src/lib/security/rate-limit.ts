@@ -46,3 +46,73 @@ export async function consumeRateLimit(
   if (error) throw new Error(`rate_limit_rpc_failed:${error.code ?? "unknown"}`);
   return data === true;
 }
+
+/* ------------------------------------------------------------------ */
+/* Composite Luna AI protection (Phase 4 hardening)                    */
+/*                                                                     */
+/* Three independent DB-atomic keys, checked in order:                 */
+/* 1. Identity hash (web visitor id / telegram user id). The web       */
+/*    visitor id is client-controlled, so it is NEVER the only key.    */
+/* 2. Client-IP hash from trusted proxy headers — rotating visitor     */
+/*    ids cannot bypass this. Skipped only when no IP is observable.   */
+/* 3. Global daily budget (all channels) — bounds total OpenAI spend   */
+/*    even if every per-identity limiter is circumvented. Consumed     */
+/*    LAST so locally-rejected requests never burn global budget.      */
+/* Throws on infrastructure failure; callers fail closed (503).        */
+/* ------------------------------------------------------------------ */
+
+const AI_MINUTE_LIMIT = 10;
+const AI_HOUR_LIMIT = 120;
+
+export type AiRateCheckResult =
+  | { allowed: true }
+  | { allowed: false; reason: "identity" | "ip" | "global" };
+
+function globalDailyCap(): number {
+  const raw = Number.parseInt(process.env.AI_GLOBAL_DAILY_LIMIT ?? "", 10);
+  return Number.isFinite(raw) && raw > 0 ? raw : 1000;
+}
+
+export interface AiRateCheckInput {
+  /** Trusted client IP (platform/proxy headers), or null/"unknown" if absent. */
+  ip: string | null;
+  /** Web visitor id or `telegram:<numeric id>` identity string. */
+  identity: string;
+  /** Consume the global daily budget (only on generation paths). */
+  countGlobal?: boolean;
+}
+
+export async function checkAiRateLimits(
+  client: SupabaseClient,
+  input: AiRateCheckInput,
+): Promise<AiRateCheckResult> {
+  const identityOk = await consumeRateLimit(
+    client,
+    "consume_ai_rate_limit",
+    hashIdentifier(input.identity),
+    AI_MINUTE_LIMIT,
+    AI_HOUR_LIMIT,
+  );
+  if (!identityOk) return { allowed: false, reason: "identity" };
+
+  if (input.ip && input.ip !== "unknown") {
+    const ipOk = await consumeRateLimit(
+      client,
+      "consume_ai_rate_limit",
+      hashIdentifier(`ip:${input.ip}`),
+      AI_MINUTE_LIMIT,
+      AI_HOUR_LIMIT,
+    );
+    if (!ipOk) return { allowed: false, reason: "ip" };
+  }
+
+  if (input.countGlobal) {
+    const { data, error } = await client.rpc("consume_ai_global_budget", {
+      p_daily_cap: globalDailyCap(),
+    });
+    if (error) throw new Error(`global_budget_rpc_failed:${error.code ?? "unknown"}`);
+    if (data !== true) return { allowed: false, reason: "global" };
+  }
+
+  return { allowed: true };
+}

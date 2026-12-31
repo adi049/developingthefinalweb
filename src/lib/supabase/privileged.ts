@@ -1,17 +1,20 @@
+import "server-only";
 import { createClient as createSupabaseClient, type SupabaseClient } from "@supabase/supabase-js";
 
 /**
- * SERVER-ONLY privileged Supabase client.
+ * SERVER-ONLY privileged Supabase client. (Enforced by the `server-only`
+ * import above — this module throws if it ever reaches a browser bundle.)
  *
  * Uses the service-role key (`SUPABASE_SERVICE_ROLE_KEY`, a non-public
- * environment variable) so the public enquiry route can insert inquiries and
- * consume the database-backed rate limiter WITHOUT granting anonymous INSERT
- * access on `public.inquiries`.
+ * environment variable) so server routes can operate WITHOUT granting
+ * anonymous access: enquiry insertion + rate limiting (`/api/enquiry`),
+ * Luna AI (`/api/ai/*`), and the Telegram owner bot (`/api/telegram/webhook`).
  *
  * Safety rules:
- * - Import ONLY from server route handlers (currently `/api/enquiry`).
- *   Never import from client components, browser bundles, or admin actions.
- * - The key must never be copied into a `NEXT_PUBLIC_*` variable.
+ * - Import ONLY from server route handlers. Never import from client
+ *   components, browser bundles, or admin actions.
+ * - The key must never be copied into a `NEXT_PUBLIC_*` variable. This file
+ *   is the ONLY place in `src/` that reads it (Phase 4 audit-verified).
  * - Admin dashboard operations keep using authenticated cookie sessions + RLS
  *   (`createServerSupabaseClient`) — this client is not an admin backdoor.
  */

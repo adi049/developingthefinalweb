@@ -41,9 +41,16 @@ this document marks precisely which is which.
   `.nvmrc`, Dockerfile.
 
 Verified locally at handover: `npm run lint`, `npm run typecheck`,
-`npm run build` clean; migrations 0001–0005 executed on PostgreSQL with the
-pgTAP security suites passing (49 + 19 assertions); routes smoke-tested;
+`npm run build` clean; migrations 0001–0006 executed on PostgreSQL with the
+pgTAP security suites passing (49 + 19 + 30 assertions); routes smoke-tested;
 no secret values in client bundles. Details: `PHASE_STATUS.md`.
+
+**Phase 4 hardening (included above):** AI rate limiting is now composite —
+per-identity **and** per-IP hashed keys plus a global daily budget
+(`AI_GLOBAL_DAILY_LIMIT`, default 1000) bounding total OpenAI spend. The
+Telegram webhook uses an atomic claim/lease lifecycle: failed updates are
+recorded and retried (bounded), never silently dropped. Every privileged
+server module carries an explicit `server-only` guard.
 
 ## 2. What has been tested (and what has not)
 
@@ -69,7 +76,7 @@ with dated notes). Essentials:
    (template: `.env.example`). In production, paste the same names into
    your host's environment settings — **never** edit source files for this.
 3. From the repo root run `npx supabase link --project-ref YOUR_REF` then
-   `npx supabase db push` (applies migrations 0001–0005 in order; never
+   `npx supabase db push` (applies migrations 0001–0006 in order; never
    reset a database that holds real records).
 4. **Storage** dashboard: confirm buckets `media-private` and `media-public`.
 5. Verify: `npm run validate:env` shows core SET; open the site — content
@@ -197,7 +204,7 @@ restore on a scratch project once after go-live.
 
 ## 12. Outstanding manual steps (owner)
 
-1. Create/attach the live Supabase project; apply migrations 0001–0005
+1. Create/attach the live Supabase project; apply migrations 0001–0006
    (`db push`); disable sign-ups; create the admin user + profile row (§3/§6).
 2. Run the RLS suites on a local/scratch stack: `npx supabase test db supabase/tests`.
 3. Add `OPENAI_API_KEY` (+ optional model) server-side; test the chat (§4).

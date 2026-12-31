@@ -1,3 +1,5 @@
+import "server-only";
+
 /**
  * AI Manager reads (Phase 3). Always called after requireAdmin() in the
  * protected layout. Uses the cookie-authenticated SSR client so RLS

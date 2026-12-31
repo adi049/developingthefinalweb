@@ -1,8 +1,8 @@
 # Supabase Setup — Managed By Luna (Phases 2 + 3)
 
-Complete guide to connecting the backend: database, Auth, Storage, the admin control centre, and the Phase 3 AI/Telegram tables. The original Phase 2 walkthrough remains at [`docs/SUPABASE_SETUP.md`](../SUPABASE_SETUP.md); this setup guide supersedes it where they differ (service-role key is now **required server-only**, migrations run through `0004`).
+Complete guide to connecting the backend: database, Auth, Storage, the admin control centre, and the Phase 3 AI/Telegram tables. The original Phase 2 walkthrough remains at [`docs/SUPABASE_SETUP.md`](../SUPABASE_SETUP.md); this setup guide supersedes it where they differ (service-role key is now **required server-only**, migrations run through `0006`).
 
-> Honesty note: migrations have been executed and RLS-tested against a **local PostgreSQL 16** with Supabase-compatible stubs (49/49 Phase 2 assertions + 19/19 Phase 3 assertions — see `PHASE_STATUS.md`). They have **not** been applied to a live project from the build environment because no project credentials were available. Follow this guide on your project; nothing here requires editing source code.
+> Honesty note: migrations have been executed and RLS-tested against a **local PostgreSQL 16** with Supabase-compatible stubs (49/49 Phase 2 + 19/19 Phase 3 + 30/30 Phase 4 assertions — see `PHASE_STATUS.md`). They have **not** been applied to a live project from the build environment because no project credentials were available. Follow this guide on your project; nothing here requires editing source code.
 
 ## 1. Create the project and copy the three key values
 
@@ -30,8 +30,10 @@ npx supabase db push
 2. `20260101000002_phase2_seed.sql` — verified starter content (idempotent)
 3. `20260101000003_enquiry_server_only.sql` — removes anonymous access to `inquiries`; server-only writes
 4. `20260101000004_phase3_ai_telegram.sql` — Luna AI + Telegram tables (see §4)
+5. `20260101000005_final_catalogue.sql` — department accent correction + 28 catalogue services (68 total); idempotent
+6. `20260101000006_phase4_hardening.sql` — Telegram claim/lease lifecycle columns + RPCs; global AI budget table + RPC (Phase 4)
 
-If your project already has Phases 2 + hardening applied, `db push` applies just `0003`/`0004` as needed. **Do not** run `db reset`/`db push --include-all` tricks on a production project with real records.
+If your project already has earlier phases applied, `db push` applies just the pending ones as needed. **Do not** run `db reset`/`db push --include-all` tricks on a production project with real records.
 
 Alternative (SQL Editor): open each file from `supabase/migrations/`, paste, and run **in the same order**, one at a time.
 

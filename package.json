@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "description": "MANAGED BY LUNA — premium digital growth, technology, creative and automation studio. Phase 1 public website.",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",

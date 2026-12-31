@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { getAiEnvConfig, getAiSettings } from "@/lib/ai/config";
 import { AssistantError, getOrCreateSession, runAssistant } from "@/lib/ai/assistant";
 import { createConfirmationAndSend } from "@/lib/telegram/confirmations";
-import { consumeRateLimit, hashIdentifier } from "@/lib/security/rate-limit";
+import { checkAiRateLimits } from "@/lib/security/rate-limit";
 
 /**
  * Natural-language owner conversation for the Telegram bot.
@@ -24,8 +24,18 @@ export async function runTelegramAi(
     return "The AI assistant isn't connected yet (OPENAI_API_KEY is not set on the server), so I can't chat naturally. The slash commands still work: try /leads, /stats, /projects, /drafts or /status.";
   }
   try {
-    const allowed = await consumeRateLimit(priv, "consume_ai_rate_limit", hashIdentifier(`telegram:${args.telegramUserId}`), 10, 120);
-    if (!allowed) return "You're sending messages a bit fast — please wait a moment and try again.";
+    // Per-owner identity limit + the same global daily budget as the web
+    // assistant (bounds total OpenAI spend across every channel).
+    const check = await checkAiRateLimits(priv, {
+      ip: null,
+      identity: `telegram:${args.telegramUserId}`,
+      countGlobal: true,
+    });
+    if (!check.allowed) {
+      return check.reason === "global"
+        ? "The assistant has reached its daily usage limit. Slash commands like /leads and /stats still work."
+        : "You're sending messages a bit fast — please wait a moment and try again.";
+    }
   } catch {
     return "The assistant is temporarily unavailable (rate-limit store unreachable). Slash commands like /leads and /stats still work.";
   }

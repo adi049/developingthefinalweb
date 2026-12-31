@@ -2,7 +2,7 @@ import { z } from "zod";
 import { getPrivilegedSupabaseClient } from "@/lib/supabase/privileged";
 import { getAiEnvConfig, getAiSettings } from "@/lib/ai/config";
 import { AssistantError, getOrCreateSession, runAssistant, logUsage } from "@/lib/ai/assistant";
-import { consumeRateLimit, hashIdentifier } from "@/lib/security/rate-limit";
+import { checkAiRateLimits, clientIpFromHeaders } from "@/lib/security/rate-limit";
 
 /**
  * POST /api/ai/chat — streaming Luna AI endpoint (SSE).
@@ -13,8 +13,10 @@ import { consumeRateLimit, hashIdentifier } from "@/lib/security/rate-limit";
  * Pre-stream failures (unconfigured/disabled/rate-limited/invalid) return
  * honest JSON errors so the client can show fallbacks + retry.
  *
- * Rate limiting is database-backed (consume_ai_rate_limit RPC) keyed by a
- * SHA-256 hash of the visitor id.
+ * Rate limiting is database-backed and composite (Phase 4): per-identity
+ * AND per-client-IP hashed keys (the visitor id alone is client-controlled
+ * and never sufficient), plus a global daily generation budget that bounds
+ * total OpenAI spend. All keys are hashed (SHA-256/HMAC) before storage.
  */
 
 export const runtime = "nodejs";
@@ -57,10 +59,16 @@ export async function POST(req: Request) {
     return Response.json({ ...UNAVAILABLE, error: "Luna AI is temporarily paused. You can still reach the studio on WhatsApp, phone or email." }, { status: 503 });
   }
 
-  // Database-backed rate limiting (fail closed on infrastructure errors).
+  // Database-backed composite rate limiting: visitor identity + trusted
+  // client IP + global daily budget (fail closed on infrastructure errors).
   let allowed = false;
   try {
-    allowed = await consumeRateLimit(priv, "consume_ai_rate_limit", hashIdentifier(visitorId), 10, 120);
+    const check = await checkAiRateLimits(priv, {
+      ip: clientIpFromHeaders(req.headers),
+      identity: visitorId,
+      countGlobal: true,
+    });
+    allowed = check.allowed;
   } catch {
     return Response.json({ ok: false, code: "temporarily_unavailable", error: "The assistant is temporarily unavailable. Please try again shortly." }, { status: 503 });
   }

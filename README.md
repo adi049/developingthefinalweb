@@ -1,4 +1,4 @@
-# MANAGED BY LUNA — Official Website (Phase 3)
+# MANAGED BY LUNA — Official Website (Phase 4 — production hardening complete; live connection pending owner config)
 
 A premium public website for **Managed By Luna** — a digital growth, technology,
 creative and automation studio. **Next.js (App Router) + TypeScript + Tailwind CSS v4**,
@@ -105,8 +105,9 @@ src/
     ai/           config (env + ai_settings), tools (strict schemas), assistant (Responses loop)
     telegram/     config, client (Bot API), notify, confirmations, media, ai, commands
     security/     DB-backed rate-limit helpers (hashed identifiers)
-supabase/         Migrations 0001–0004 (schema/RLS/buckets, seed, server-only enquiries, Phase 3 AI/Telegram)
-                  + executable pgTAP suites (49 + 19 assertions; locally verified, live run pending owner)
+supabase/         Migrations 0001–0006 (schema/RLS/buckets, seed, server-only enquiries, Phase 3 AI/Telegram,
+                  final catalogue 0005, Phase 4 hardening 0006 — Telegram leases + global AI budget)
+                  + executable pgTAP suites (49 + 19 + 30 assertions; locally verified, live run pending owner)
 scripts/          validate-env.mjs — env presence checker (never prints values)
 docs/             setup/ · deployment/ · security/ · operations/ · architecture/ + design/inspection records
 public/images/    Optimized brand assets (crest, crescent artwork, OG image, team portraits)

@@ -1,6 +1,7 @@
 import { getPrivilegedSupabaseClient } from "@/lib/supabase/privileged";
 import { getAiEnvConfig, getAiSettings } from "@/lib/ai/config";
 import { getOrCreateSession, loadHistory } from "@/lib/ai/assistant";
+import { checkAiRateLimits, clientIpFromHeaders } from "@/lib/security/rate-limit";
 
 /**
  * GET /api/ai/session?visitorId=… — resume the visitor's conversation.
@@ -22,6 +23,21 @@ export async function GET(req: Request) {
   const settings = await getAiSettings(priv);
   if (!settings.enabled) {
     return Response.json({ enabled: false, code: "assistant_disabled" });
+  }
+  // Anti-abuse: session creation is DB write surface. Composite identity+IP
+  // limiting (no global budget — resuming spends no model tokens). Any
+  // failure fails closed into the honest unavailable state.
+  try {
+    const check = await checkAiRateLimits(priv, {
+      ip: clientIpFromHeaders(req.headers),
+      identity: visitorId,
+      countGlobal: false,
+    });
+    if (!check.allowed) {
+      return Response.json({ enabled: false, code: "rate_limited" });
+    }
+  } catch {
+    return Response.json({ enabled: false, code: "session_unavailable" });
   }
   try {
     const sessionId = await getOrCreateSession(priv, "web", visitorId, {});

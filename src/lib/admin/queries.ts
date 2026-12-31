@@ -1,3 +1,5 @@
+import "server-only";
+
 /**
  * Admin-side reads (all statuses, including drafts/archived).
  * Always called after requireAdmin() in admin pages/actions.

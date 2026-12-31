@@ -55,6 +55,7 @@ const optional = [
   { label: "TELEGRAM_WEBHOOK_SECRET", set: has("TELEGRAM_WEBHOOK_SECRET"), hint: "required only for the Telegram webhook" },
   { label: "TELEGRAM_ALLOWED_USER_IDS", set: has("TELEGRAM_ALLOWED_USER_IDS"), hint: "required only for the Telegram bot (numeric IDs)" },
   { label: "RATE_LIMIT_HMAC_SECRET", set: has("RATE_LIMIT_HMAC_SECRET"), hint: "recommended — HMACs rate-limit identifiers" },
+  { label: "AI_GLOBAL_DAILY_LIMIT", set: has("AI_GLOBAL_DAILY_LIMIT"), hint: "optional — global daily AI budget (default 1000)" },
 ];
 
 const line = (ok, label, hint) => `  ${ok ? "✓ SET     " : "✗ MISSING "} ${label}${hint ? `  — ${hint}` : ""}`;

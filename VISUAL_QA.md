@@ -220,3 +220,33 @@ Playwright/Puppeteer packages, apt indexes unreachable. I therefore do
 pass in `docs/FINAL_HANDOVER.md` §12 is the required human visual check
 (desktop + 360/390/430/768/1024/1440/1920). Route/build/smoke evidence is
 recorded in `PHASE_STATUS.md`.
+
+## Phase 4 — final security audit addendum (2026-12-31)
+
+**Screenshot attempt (fresh evidence):** `npx playwright install chromium`
+was executed in the existing `/tmp/shotpkg` harness and failed with
+`Download failure, code=1` — this sandbox's outbound allowlist (github /
+npm / pypi only) blocks the Playwright browser CDN. A filesystem-wide
+search found no `chrome`/`chromium`/`headless_shell`/`firefox` binary and
+no `wkhtmltoimage`. **Visual verification therefore remains PENDING —
+not claimed.** The required human pass (desktop + 360/390/430/768/1024/
+1440/1920, incl. admin dashboard and Luna AI panel) is `FINAL_HANDOVER.md`
+§12.7 + `GO_LIVE_CHECKLIST.md`.
+
+**Code-level visual/responsive audits performed instead (Phase 4):**
+
+- Viewport meta present (`width=device-width, initial-scale=1`); body
+  `overflow-x: hidden` guard in `globals.css`.
+- Only fixed-width risk found: admin activity table `min-w-[640px]` —
+  correctly inside an `overflow-x-auto` card (no page-level overflow).
+- `100vw` appears only as an image `sizes` hint and a `min(23rem,
+  calc(100vw-1.5rem))` clamp on the AI panel — both safe.
+- Skip-link to `#main-content` present; `:focus-visible` styles present;
+  icon-only buttons carry `aria-label`s; `prefers-reduced-motion` handled
+  in CSS + JS gates (`reveal.tsx`, `tilt.tsx`, `liquid-button.tsx`,
+  `floating-actions.tsx`). Three.js remains a lazy chunk absent from
+  initial HTML (re-verified in the Phase 4 production build).
+
+These audits reduce risk but do **not** substitute for rendered
+screenshots — layout, glass legibility, and 3D appearance still require
+the owner/device pass before launch sign-off.

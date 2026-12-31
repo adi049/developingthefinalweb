@@ -1,8 +1,9 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { enquirySchema } from "@/lib/admin/validation";
 import { getPrivilegedSupabaseClient } from "@/lib/supabase/privileged";
 import { notifyOwners } from "@/lib/telegram/notify";
+import { clientIpFromHeaders, hashIdentifier } from "@/lib/security/rate-limit";
 
 /**
  * Public enquiry submission endpoint.
@@ -29,16 +30,6 @@ function logEnquiryEvent(requestId: string, event: string, fields: Record<string
 
 function logEnquiryError(requestId: string, event: string, code?: string | null) {
   console.error("[ManagedByLuna] enquiry", { requestId, event, outcome: "error", code: code ?? "unknown" });
-}
-
-function clientIp(req: Request): string {
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0]?.trim() || "unknown";
-  return req.headers.get("x-real-ip") || "unknown";
-}
-
-function hashIp(ip: string): string {
-  return createHash("sha256").update(ip).digest("hex");
 }
 
 export async function POST(req: Request) {
@@ -103,7 +94,8 @@ export async function POST(req: Request) {
   }
 
   // Atomic, database-backed rate limiting (also cleans up expired attempts).
-  const ipHash = hashIp(clientIp(req));
+  // Shared helper: HMAC-hashed when RATE_LIMIT_HMAC_SECRET is set.
+  const ipHash = hashIdentifier(clientIpFromHeaders(req.headers));
   const { data: allowed, error: rateError } = await client.rpc("consume_enquiry_rate_limit", {
     p_ip_hash: ipHash,
     p_minute_limit: MINUTE_LIMIT,

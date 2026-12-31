@@ -37,6 +37,7 @@ Set these in **Project Settings → Environment Variables**. Remember: `NEXT_PUB
 | `TELEGRAM_WEBHOOK_SECRET` | Server-only secret | `openssl rand -hex 32` |
 | `TELEGRAM_ALLOWED_USER_IDS` | Server-only | Numeric owner IDs, comma-separated |
 | `RATE_LIMIT_HMAC_SECRET` | Server-only secret | Recommended HMAC secret |
+| `AI_GLOBAL_DAILY_LIMIT` | Server-only | Optional global daily AI generation cap (default 1000) |
 
 ## 4. Deploy, then verify
 
@@ -47,7 +48,7 @@ Set these in **Project Settings → Environment Variables**. Remember: `NEXT_PUB
 
 ## 5. Rollback
 
-Vercel keeps previous deployments: **Deployments → ⋯ → Promote to Production** on the last known-good build. Database migrations are forward-only — code rollbacks across a migration boundary need care (migration 0004 is additive: new tables + policies, no destructive changes to Phase 2 data).
+Vercel keeps previous deployments: **Deployments → ⋯ → Promote to Production** on the last known-good build. Database migrations are forward-only — code rollbacks across a migration boundary need care (migrations 0004 and 0006 are additive: new tables/policies/RPCs/columns, no destructive changes to existing data; note the 0006 webhook expects the new claim RPCs — rolling code back across 0006 while keeping the webhook registered returns safe 503s, never incorrect processing).
 
 ## 6. Notes
 

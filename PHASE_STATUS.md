@@ -390,6 +390,88 @@ without removing or replacing working features.
 | Hosting readiness (Vercel/Node/Docker docs, health, env validation) | **Implemented**; Docker build *Not yet verified* |
 | Production deployment + custom domain | **Not yet verified** — Phase 4 (runbooks ready) |
 
+## Phase 4 — Final security audit + hardening ✅ code complete; live connection/deployment pending owner
+
+Full code audit (actual source inspected, not docs trusted) followed by
+mandatory security fixes. No features removed or replaced; brand identity
+unchanged; nothing destructive.
+
+### Security/reliability fixes implemented
+
+- **AI rate limiting (was: visitor-id only — a real bypass):** composite
+  DB-atomic checks now apply per-identity hash **and** per-client-IP hash
+  (`checkAiRateLimits` in `src/lib/security/rate-limit.ts`), plus a global
+  daily budget RPC (`consume_ai_global_budget`, migration `0006`,
+  `AI_GLOBAL_DAILY_LIMIT` default 1000) bounding total OpenAI spend across
+  web + Telegram. Wired into `/api/ai/chat`, `/api/ai/session` (new), and
+  Telegram AI. Identifiers SHA-256/HMAC-hashed; infra failure fails closed.
+- **Telegram webhook reliability (was: claim-on-insert — handler failures
+  silently lost updates forever):** atomic claim/lease lifecycle
+  (`claim_telegram_update`/`complete_telegram_update`/
+  `fail_telegram_update`, migration `0006`): 120 s leases block concurrent
+  duplicates, failures are recorded (`last_error`) and return 503 for
+  Telegram retry (max 5 attempts → `exhausted`), crashed-worker leases are
+  reclaimable after expiry. Publishing remains confirmation-gated +
+  single-use, so retries cannot double-publish.
+- **Server-only enforcement:** `import "server-only"` added to
+  `supabase/privileged.ts` (sole reader of `SUPABASE_SERVICE_ROLE_KEY` —
+  grep-verified), `supabase/server.ts`, `admin/auth.ts`, `admin/queries.ts`,
+  `admin/ai-queries.ts`. Outdated privileged-client comment corrected.
+- **Enquiry:** consolidated onto shared HMAC-aware IP hash helpers (was a
+  private plain-SHA-256 copy); server-only insertion + anon-INSERT-disabled
+  (migration `0003`) re-verified; docs already accurate.
+
+### Reviewed, no change needed (evidence in code/tests)
+
+Admin auth (`getUser()` + `admin_profiles` role check), RLS (98 pgTAP
+assertions incl. new RPC privilege revokes), media publish guards
+(published + public-bucket enforced server-side), confirmation tokens
+(hashed, 15-min expiry, single-use, requester-bound), webhook secret
+(constant-time compare), API Zod validation, log hygiene (error codes/
+opaque ids only — no payloads, emails, IPs, or secrets).
+
+### Verification actually executed (this environment)
+
+| Check | Result |
+| --- | --- |
+| `npm ci --legacy-peer-deps` | ✅ exit 0 |
+| `npm run lint` / `typecheck` | ✅ clean |
+| `npm run build` | ✅ success; Three.js lazy chunk absent from initial HTML (re-verified) |
+| `npm run validate:env` | ✅ correctly reports 3 core missing (+ HMAC warning) when unconfigured |
+| Migrations 0001–0006 local PostgreSQL 16.2 + pgTAP | ✅ **49 + 19 + 30 = 98 assertions, 0 failures** |
+| Route smokes (prod build + dev) | ✅ static/admin/health 200s; `/admin` 307→login; all **68 capability routes 200**; sitemap 103 URLs; robots OK |
+| SEO/link audit (programmatic) | ✅ title/description/canonical/OG/JSON-LD on sampled route types; **101 internal links, 0 broken** |
+| API honesty (unconfigured) | ✅ webhook 503 `telegram_not_configured`; chat 503 honest unavailable; honeypot fake-success; health booleans-only |
+| Secret hygiene | ✅ tracked-files scan clean; env-code-vs-example diff clean (alias documented); client chunks contain no secret values |
+| Screenshots / Lighthouse | ⚠️ **Unavailable — attempted and failed** (Playwright CDN blocked by sandbox allowlist; no browser binary). Visual QA + Core Web Vitals = *Not yet verified* (owner pass). No scores claimed |
+| Live Supabase/OpenAI/Telegram | ⚠️ **Not connected** — zero credentials in environment (verified by name). Owner setup per `FINAL_HANDOVER.md` |
+| Deployment / domain / Docker build | ⚠️ **Not performed / not verified** — no Vercel credentials or Docker in sandbox. Pre-flight verified (gitignore, env, build, Node 22); runbooks ready |
+
+### Content/business audit (Part 7)
+
+Positioning verified (“premium digital growth, technology, creative and
+automation studio” in config + About). All four departments cover the
+brief's scope lists (Digital: sites/apps/software/dashboards/e-commerce/
+CRM/platforms; Automate: assistants/chatbots/WhatsApp/workflows/
+integrations; Creative: strategy/editing/graphics/captions/scheduling/
+publishing; Growth: local SEO/GBP/ads/leads/conversion/analytics).
+Portfolio live URLs are well-formed verified domains but **unreachable
+from this sandbox** (egress allowlist) — owner spot-check required. No
+testimonials/metrics were invented; no in-house shooting is advertised.
+
+### Final feature classification
+
+| Area | Classification |
+| --- | --- |
+| Public site (all routes, SEO, liquid glass, dept colours) | **Implemented and tested** (build/routes/links locally) — visual appearance *Not yet visually verified* |
+| Mobile/responsive + accessibility | **Implemented** (code audit clean) — device/render pass *Not yet visually verified* |
+| Admin CMS + auth + media publishing | **Implemented and tested (locally)** — live use *Requires owner configuration* |
+| Supabase schema/RLS (migrations 0001–0006) | **Implemented and tested (locally, 98 pgTAP)** — live application *Requires owner configuration* |
+| Luna AI + spend guards | **Implemented** (rate-limit/budget logic + RPCs locally tested) — real API *Requires owner configuration* |
+| Telegram bot + reliability lifecycle | **Implemented** (lifecycle RPCs locally tested; webhook paths reviewed/smoked unconfigured) — real bot *Requires owner configuration* |
+| Hosting readiness (Vercel/Node/Docker docs, health, env) | **Implemented** — deployment *Not yet verified*; Docker build *Not yet verified* |
+| Production deployment + custom domain/SSL | **Blocked on owner** — no credentials/registrar access in sandbox; exact runbooks in `docs/FINAL_HANDOVER.md` §9–10 |
+
 ## Explicitly NOT in Phase 2 (per brief; historical — superseded by Phase 3 above)
 
 OpenAI / Luna AI chatbot · Telegram bot, notifications or uploads were
