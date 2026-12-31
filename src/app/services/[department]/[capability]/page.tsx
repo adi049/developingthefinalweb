@@ -119,7 +119,7 @@ export default async function CapabilityPage({ params }: Params) {
 
             <div className="lg:col-span-5">
               <Reveal delay={140}>
-                <div className="rounded-[1.5rem] border border-line bg-surface p-8 shadow-lift">
+                <div className="rounded-[1.5rem] glass-frosted p-8 shadow-lift">
                   <h2 className="flex items-center gap-2.5 font-display text-xl font-bold text-ink">
                     <ShieldCheck className="h-5.5 w-5.5 text-gold" aria-hidden /> What’s Included
                   </h2>
@@ -154,7 +154,7 @@ export default async function CapabilityPage({ params }: Params) {
             <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {STEPS.map((step, i) => (
                 <Reveal key={step.title} delay={i * 100}>
-                  <li className="h-full rounded-[var(--radius-card)] border border-line bg-surface p-7 shadow-lift">
+                  <li className="h-full rounded-[var(--radius-card)] glass-frosted p-7 shadow-lift">
                     <span className="relative inline-flex h-12 w-12 items-center justify-center rounded-xl bg-abyss text-gold-pale">
                       <step.icon className="h-6 w-6" aria-hidden />
                       <span aria-hidden className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-crimson font-mono text-[10px] font-bold text-white">
@@ -178,7 +178,7 @@ export default async function CapabilityPage({ params }: Params) {
                     key={rel.slug}
                     href={`/services/${department.slug}/${rel.slug}`}
                     className={cn(
-                      "group rounded-[var(--radius-card)] border border-line bg-surface p-6 transition-all duration-500 hover:-translate-y-1 hover:border-gold/60 hover:shadow-lift",
+                      "group rounded-[var(--radius-card)] glass-frosted p-6 transition-all duration-500 hover:-translate-y-1 hover:border-gold/60 hover:shadow-lift",
                     )}
                   >
                     <h3 className="font-display text-lg font-bold text-ink transition-colors group-hover:text-crimson">{rel.title}</h3>

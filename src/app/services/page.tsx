@@ -47,7 +47,7 @@ export default async function ServicesPage() {
             const Icon = ICONS[dept.slug];
             return (
               <Reveal key={dept.slug} delay={60}>
-                <article id={dept.slug} className="scroll-mt-28 overflow-hidden rounded-[1.5rem] border border-line bg-surface shadow-lift">
+                <article id={dept.slug} className="scroll-mt-28 overflow-hidden rounded-[1.5rem] glass-frosted shadow-lift">
                   <div className="grid lg:grid-cols-12">
                     <div className="mesh-dark relative overflow-hidden p-8 text-ivory sm:p-10 lg:col-span-4">
                       <div aria-hidden className="pointer-events-none absolute -right-20 -bottom-24 h-64 w-64 rounded-full bg-gold/15 blur-3xl" />

@@ -6,8 +6,9 @@ import type { ProcessStep } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 /**
- * Vertical journey timeline. A gold progress line grows with scroll (GSAP-free
- * Motion `useScroll`); on desktop steps alternate, on mobile they stack cleanly.
+ * Vertical journey timeline. A luminous gradient line grows with scroll
+ * (Motion `useScroll`); glowing glass orbs mark each stage and the cards
+ * alternate sides on desktop, stacking cleanly on mobile.
  */
 export function ProcessTimeline({ steps, dark = false }: { steps: ProcessStep[]; dark?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -22,7 +23,7 @@ export function ProcessTimeline({ steps, dark = false }: { steps: ProcessStep[];
         <motion.div
           aria-hidden
           style={{ scaleY }}
-          className="absolute top-0 bottom-0 left-[27px] w-px origin-top bg-gradient-to-b from-gold-bright via-crimson-bright to-royal md:left-1/2 md:-translate-x-1/2"
+          className="absolute top-0 bottom-0 left-[27px] w-[2px] origin-top bg-gradient-to-b from-gold-bright via-crimson-bright to-royal shadow-[0_0_12px_rgba(212,175,55,0.55)] md:left-1/2 md:-translate-x-1/2"
         />
       )}
       <ol className="space-y-10 md:space-y-16">
@@ -33,8 +34,10 @@ export function ProcessTimeline({ steps, dark = false }: { steps: ProcessStep[];
               <span
                 aria-hidden
                 className={cn(
-                  "absolute top-1 left-0 z-10 flex h-14 w-14 items-center justify-center rounded-full border font-display text-sm font-bold shadow-lift md:top-2 md:left-1/2 md:-translate-x-1/2",
-                  dark ? "border-ivory/15 bg-abyss-2 text-gold-pale" : "border-gold/30 bg-surface text-ink",
+                  "absolute top-1 left-0 z-10 flex h-14 w-14 items-center justify-center rounded-full font-mono text-sm font-medium shadow-lift md:top-2 md:left-1/2 md:-translate-x-1/2",
+                  dark
+                    ? "glass-liquid text-gold-pale"
+                    : "glass-frosted border-gold/40 text-ink",
                 )}
               >
                 {step.index}
@@ -45,20 +48,23 @@ export function ProcessTimeline({ steps, dark = false }: { steps: ProcessStep[];
                 viewport={{ once: true, margin: "-60px" }}
                 transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
                 className={cn(
-                  "rounded-[var(--radius-card)] border p-6 sm:p-8",
-                  dark ? "glass-dark text-ivory" : "border-line bg-surface shadow-lift",
+                  "glass-interactive rounded-[var(--radius-glass)] p-6 sm:p-8",
+                  dark ? "glass-liquid text-ivory" : "glass-frosted text-ink",
                   leftSide ? "md:col-start-1 md:text-right" : "md:col-start-2",
                 )}
               >
-                <h3 className={cn("font-display text-2xl font-bold tracking-[0.04em] uppercase", dark ? "text-ivory" : "text-ink")}>{step.title}</h3>
+                <p className={cn("font-mono text-[10px] font-medium tracking-[0.28em] uppercase", dark ? "text-gold-pale/80" : "text-gold")}>
+                  Stage {step.index}
+                </p>
+                <h3 className={cn("mt-2 font-display text-2xl font-extrabold tracking-[-0.015em]", dark ? "text-ivory" : "text-ink")}>{step.title}</h3>
                 <p className={cn("mt-3 text-[15px] leading-relaxed", dark ? "text-ivory/70" : "text-ink-soft")}>{step.detail}</p>
                 <ul className={cn("mt-5 flex flex-wrap gap-2", leftSide && "md:justify-end")} aria-label={`${step.title} deliverables`}>
                   {step.deliverables.map((d) => (
                     <li
                       key={d}
                       className={cn(
-                        "rounded-full px-3 py-1.5 text-[11px] font-medium tracking-[0.08em] uppercase",
-                        dark ? "border border-ivory/15 bg-white/5 text-ivory/80" : "border border-gold/30 bg-gold/8 text-ink-soft",
+                        "rounded-full px-3 py-1.5 font-mono text-[10px] font-medium tracking-[0.08em] uppercase",
+                        dark ? "glass-dark text-ivory/80" : "glass-frosted text-ink-soft",
                       )}
                     >
                       {d}

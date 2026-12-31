@@ -187,6 +187,47 @@ routes + sitemap, so new slugs go live without rebuilds.
 | Enquiry route smoke (unconfigured) | ✅ honest 503; invalid payload 422; honeypot fake-success 200 |
 | Live Supabase project | ⚠️ **still pending owner credentials — not applied, not claimed** |
 
+## Visual Transformation — Luna Liquid Experience ✅ (code-verified; screenshots unavailable)
+
+Complete premium visual redesign on top of the preserved Phase 1/2 systems
+(no schema, auth, RLS, enquiry, routing or data-contract changes):
+
+- **Liquid-glass design system** (`globals.css`, `@layer components`):
+  frosted / crystal / liquid / iridescent multi-layer surfaces (specular
+  masked edges, inner reflections, chromatic rim light, pearl drift),
+  upgraded in place so all existing glass usages transformed together.
+- **Component library** (`src/components/glass/`): LiquidGlassPanel,
+  IridescentSurface, CrystalCard, LiquidButton (ripple + magnetic),
+  GlassBadge, GlassModal, GlassTooltip, GlassInput,
+  FloatingGlassElement, Tilt, Magnetic, LiquidFilters.
+- **Water/refraction**: SVG feTurbulence displacement filters on
+  decorative blobs only, organic blob morphs, press-point ripples,
+  iridescent sheens — never on text or controls.
+- **Hero**: Three.js 0.180 physical glass crescent (transmission +
+  iridescence, brand-lighting, orbiting orbs + gold ring), lazily
+  imported (326K chunk, 0 references in initial HTML), gated to
+  ≥1024px pointer-fine non-reduced-motion devices with artwork
+  fallback. Brief-approved headline/supporting copy adopted.
+- **Navigation**: floating glass pill (scroll-compacting) + cinematic
+  fullscreen mobile menu.
+- **Every homepage section** redesigned (bento portfolio, asymmetric
+  departments, immersive industries, process orbs, crest halo, glass
+  FAQ/team/CTA/footer); `/work` + project pages + `/gallery` upgraded;
+  20 inner-page cards moved to frosted glass.
+- **Typography**: Montserrat display headlines, Space Grotesk labels,
+  Cormorant accents; Cinzel preserved for the logo lockup only.
+- **Admin**: controlled glass refinement (sidebar, inputs, dialogs,
+  toasts, overview) — no blur behind data, zero behaviour change.
+- **Luna AI**: frontend-only preparation (iridescent launcher, chat-style
+  glass panel, disabled input, honest "coming soon"). **Not implemented
+  as a feature** — no backend, no simulated replies.
+
+Verification: lint ✅ · typecheck ✅ · build ✅ · all routes 200 on a
+fresh dev server · enquiry regression ✅. **Screenshots unavailable in
+this sandbox (no browser tooling / system libs)** — see `VISUAL_QA.md`
+for the honest verification log and remaining risks. Live Supabase
+application still pending owner credentials.
+
 ## Explicitly NOT in Phase 2 (per brief)
 
 OpenAI / Luna AI chatbot · Telegram bot, notifications or uploads. Clean

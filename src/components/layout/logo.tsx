@@ -75,10 +75,10 @@ export function Logo({ variant = "header", className }: LogoProps) {
         </span>
       </motion.span>
       <span className="flex flex-col text-left leading-none">
-        <span className={cn("font-display text-[9px] font-medium tracking-[0.34em] uppercase", dark ? "text-ivory/60" : "text-ink-faint")}>
+        <span className={cn("font-logo text-[9px] font-medium tracking-[0.34em] uppercase", dark ? "text-ivory/60" : "text-ink-faint")}>
           Managed By
         </span>
-        <span className={cn("mt-1 font-display text-lg font-bold tracking-[0.18em] uppercase", dark ? "text-silver-gradient" : "text-ink")}>
+        <span className={cn("mt-1 font-logo text-lg font-bold tracking-[0.18em] uppercase", dark ? "text-silver-gradient" : "text-ink")}>
           Luna
         </span>
       </span>

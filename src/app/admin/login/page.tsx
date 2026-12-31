@@ -34,15 +34,15 @@ export default async function AdminLoginPage({
         <div className="absolute -right-32 -bottom-32 h-80 w-80 rounded-full bg-crimson/15 blur-[100px]" />
       </div>
 
-      <Link href="/" className="absolute top-6 left-6 z-10 inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 font-cinzel text-[10px] font-bold tracking-[0.2em] text-ivory/85 uppercase transition-colors hover:border-gold hover:text-gold-pale">
+      <Link href="/" className="glass-dark absolute top-6 left-6 z-10 inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-[10px] font-medium tracking-[0.18em] text-ivory/85 uppercase transition-colors hover:border-gold hover:text-gold-pale">
         <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> Public site
       </Link>
 
-      <section className="relative z-10 w-full max-w-md rounded-[2rem] border border-white/12 bg-white/[0.06] p-8 shadow-2xl backdrop-blur-xl sm:p-10" aria-label="Administrator sign in">
+      <section className="glass-crystal relative z-10 w-full max-w-md overflow-hidden rounded-[2rem] p-8 shadow-glass-dark sm:p-10" aria-label="Administrator sign in">
         <div className="flex flex-col items-center text-center">
           <Logo variant="crest" className="h-14 w-14" />
-          <p className="mt-5 font-cinzel text-[10px] font-bold tracking-[0.34em] text-gold-pale/80 uppercase">Restricted access</p>
-          <h1 className="mt-2 font-display text-[28px] leading-tight font-bold text-ivory">Administrator Login</h1>
+          <p className="mt-5 font-mono text-[10px] font-medium tracking-[0.3em] text-gold-pale/80 uppercase">Restricted access</p>
+          <h1 className="mt-2 font-display text-[28px] leading-tight font-extrabold tracking-[-0.015em] text-ivory">Administrator Login</h1>
           <p className="mt-2.5 text-sm leading-relaxed text-ivory/65">
             Managed By Luna control centre. Sign-in is limited to database-verified administrators — there is no public registration.
           </p>

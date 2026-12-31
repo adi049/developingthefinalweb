@@ -40,7 +40,7 @@ export default async function InsightsPage() {
         <div className="mx-auto max-w-7xl">
           {featured && (
           <Reveal>
-            <article className="group grid overflow-hidden rounded-[1.5rem] border border-line bg-surface shadow-lift lg:grid-cols-2">
+            <article className="group grid overflow-hidden rounded-[1.5rem] glass-frosted shadow-lift lg:grid-cols-2">
               <div className="mesh-dark noise-overlay relative min-h-64 overflow-hidden p-8 text-ivory sm:p-10">
                 <div aria-hidden className="animate-drift absolute -right-16 -bottom-16 h-72 w-72 rounded-full bg-royal/40 blur-3xl" />
                 <div aria-hidden className="absolute top-0 left-0 h-48 w-48 rounded-full bg-crimson/30 blur-3xl" />

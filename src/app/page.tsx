@@ -26,6 +26,7 @@ import { ProcessTimeline } from "@/components/sections/process-timeline";
 import { TeamSection } from "@/components/sections/team-section";
 import { FaqAccordion } from "@/components/sections/faq-accordion";
 import { CtaBand } from "@/components/sections/cta-band";
+import { CrystalCard } from "@/components/glass/crystal-card";
 import { buildMetadata } from "@/lib/seo";
 import { siteConfig } from "@/config/site";
 import { departments, industries, portfolioCategories, projects, staticContent } from "@/lib/repositories";
@@ -39,12 +40,21 @@ export const metadata: Metadata = buildMetadata({
 });
 
 const DEPT_ICONS: Record<string, typeof Code2> = { "luna-digital": Code2, "luna-automate": Bot, "luna-creative": Clapperboard, "luna-growth": TrendingUp };
-const DEPT_CARD_STYLES: Record<string, { ring: string; chip: string; glow: string }> = {
-  gold: { ring: "hover:border-gold/60", chip: "bg-gold/12 text-[#7c5410]", glow: "from-gold/25" },
-  violet: { ring: "hover:border-royal/50", chip: "bg-royal/10 text-royal", glow: "from-royal/25" },
-  crimson: { ring: "hover:border-crimson/50", chip: "bg-crimson/10 text-crimson", glow: "from-crimson/25" },
-  electric: { ring: "hover:border-electric/50", chip: "bg-electric/10 text-electric", glow: "from-electric/25" },
+const DEPT_CARD_STYLES: Record<string, { ring: string; chip: string; chipDark: string; glow: string }> = {
+  gold: { ring: "hover:border-gold/60", chip: "bg-gold/12 text-[#7c5410]", chipDark: "from-gold-bright/40", glow: "from-gold/25" },
+  violet: { ring: "hover:border-royal/50", chip: "bg-royal/10 text-royal", chipDark: "from-violet-brand/50", glow: "from-royal/25" },
+  crimson: { ring: "hover:border-crimson/50", chip: "bg-crimson/10 text-crimson", chipDark: "from-crimson-bright/45", glow: "from-crimson/25" },
+  electric: { ring: "hover:border-electric/50", chip: "bg-electric/10 text-electric", chipDark: "from-electric-bright/45", glow: "from-electric/25" },
 };
+
+const INDUSTRY_AMBIENT = [
+  "from-royal/30 via-abyss to-crimson/25",
+  "from-crimson/30 via-abyss to-gold/20",
+  "from-electric/25 via-abyss to-royal/30",
+  "from-gold/25 via-abyss to-crimson/25",
+  "from-violet-brand/30 via-abyss to-electric/20",
+  "from-crimson-bright/25 via-abyss to-gold/25",
+] as const;
 
 const INDUSTRY_ICONS = {
   "clinics-healthcare": Stethoscope,
@@ -92,7 +102,9 @@ export default async function HomePage() {
       <HomeHero />
 
       {/* SECTION 2 — CAPABILITIES MARQUEE */}
-      <div className="mesh-dark border-y border-line-light py-5" aria-label="Our capabilities: Digital Development, AI and Automation, Creative, Growth">
+      <div className="mesh-dark relative overflow-hidden border-y border-line-light py-6" aria-label="Our capabilities: Digital Development, AI and Automation, Creative, Growth">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold-bright/60 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute top-1/2 left-1/2 h-24 w-[42rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-royal/25 blur-3xl" />
         <p className="sr-only">Digital Development, AI &amp; Automation, Creative, Growth</p>
         <Marquee items={["Digital Development", "AI & Automation", "Creative", "Growth"]} />
       </div>
@@ -110,48 +122,52 @@ export default async function HomePage() {
             description="Managed By Luna brings design, development, automation, creative and growth together — so every part of your digital presence pulls in the same direction."
           />
 
-          <div className="mt-14 grid gap-6 md:grid-cols-2 md:mt-16">
+          <div className="relative mt-14 grid gap-6 md:mt-20 md:grid-cols-2 lg:gap-8">
+            <div aria-hidden className="liquid-distort-soft animate-blob pointer-events-none absolute -top-10 right-[12%] hidden h-72 w-72 bg-gradient-to-br from-gold/20 via-crimson/10 to-electric/15 blur-2xl lg:block" />
             {DEPARTMENTS.map((dept, i) => {
               const Icon = DEPT_ICONS[dept.slug];
               const style = DEPT_CARD_STYLES[dept.accent];
               return (
-                <Reveal key={dept.slug} delay={(i % 2) * 120}>
+                <Reveal key={dept.slug} delay={(i % 2) * 120} className={cn(i % 2 === 1 && "lg:mt-16")}>
                   <article
                     className={cn(
-                      "group relative h-full overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface p-7 shadow-lift transition-all duration-500 hover:-translate-y-1.5 sm:p-9",
+                      "glass-frosted group relative h-full overflow-hidden rounded-[var(--radius-glass)] p-7 transition-all duration-700 hover:-translate-y-1.5 sm:p-10",
                       style.ring,
                     )}
                   >
-                    <div aria-hidden className={cn("pointer-events-none absolute -top-24 -right-24 h-56 w-56 rounded-full bg-gradient-to-br to-transparent opacity-0 blur-2xl transition-opacity duration-700 group-hover:opacity-100", style.glow)} />
+                    <div aria-hidden className={cn("pointer-events-none absolute -top-28 -right-28 h-64 w-64 rounded-full bg-gradient-to-br to-transparent opacity-60 blur-3xl transition-opacity duration-700 group-hover:opacity-100", style.glow)} />
+                    <span aria-hidden className="pointer-events-none absolute -right-2 -bottom-7 font-display text-[7.5rem] leading-none font-extrabold text-ink/[0.06] select-none">
+                      {dept.index}
+                    </span>
                     <div className="relative">
                       <div className="flex items-start justify-between gap-4">
-                        <span className={cn("inline-flex h-14 w-14 items-center justify-center rounded-2xl transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-3", style.chip)}>
+                        <span className={cn("glass-crystal inline-flex h-15 w-15 items-center justify-center rounded-2xl text-gold-pale shadow-glass-dark transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-3")}>
                           <Icon className="h-7 w-7" aria-hidden />
                         </span>
-                        <span className="font-mono text-sm text-ink-faint">{dept.index}</span>
+                        <span className="font-mono text-sm tracking-[0.2em] text-ink-faint">{dept.index}</span>
                       </div>
-                      <h3 className="mt-6 font-display text-[clamp(1.5rem,2.6vw,2rem)] font-bold tracking-[0.05em] text-ink uppercase">
+                      <h3 className="mt-7 font-display text-[clamp(1.7rem,3vw,2.3rem)] leading-[1.08] font-extrabold tracking-[-0.015em] text-ink">
                         {dept.name.replace("LUNA ", "Luna ")}
                       </h3>
-                      <p className="mt-1.5 font-cinzel text-[11px] font-semibold tracking-[0.26em] text-gold uppercase">{dept.title}</p>
+                      <p className="mt-2 font-mono text-[11px] font-medium tracking-[0.26em] text-gold uppercase">{dept.title}</p>
                       <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ink-soft">{dept.strapline}</p>
                       <ul className="mt-6 flex flex-wrap gap-2" aria-label={`${dept.name} capabilities`}>
                         {dept.capabilities.slice(0, 5).map((c) => (
-                          <li key={c.slug} className="rounded-full border border-ink/10 bg-ivory px-3 py-1.5 text-[11px] font-medium tracking-[0.06em] text-ink-soft uppercase">
+                          <li key={c.slug} className="glass-frosted rounded-full px-3 py-1.5 font-mono text-[10px] font-medium tracking-[0.08em] text-ink-soft uppercase">
                             {c.title}
                           </li>
                         ))}
-                        <li className="rounded-full bg-abyss px-3 py-1.5 text-[11px] font-semibold tracking-[0.06em] text-ivory uppercase">
+                        <li className="rounded-full bg-abyss px-3 py-1.5 font-mono text-[10px] font-medium tracking-[0.08em] text-ivory uppercase">
                           +{dept.capabilities.length - 5} more
                         </li>
                       </ul>
                       <Link
                         href={`/services/${dept.slug}`}
-                        className="group/link mt-8 inline-flex items-center gap-2.5 font-cinzel text-[12px] font-bold tracking-[0.22em] text-ink uppercase transition-colors hover:text-crimson"
+                        className="group/link mt-9 inline-flex items-center gap-2.5 font-mono text-[11px] font-medium tracking-[0.18em] text-ink uppercase transition-colors hover:text-crimson"
                         aria-label={`Explore ${dept.name} services`}
                       >
                         Explore Service
-                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-ink/20 transition-all duration-300 group-hover/link:border-gold group-hover/link:bg-gold/10">
+                        <span className="glass-frosted inline-flex h-9 w-9 items-center justify-center rounded-full transition-all duration-300 group-hover/link:border-gold group-hover/link:bg-gold/15">
                           <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/link:translate-x-0.5" aria-hidden />
                         </span>
                       </Link>
@@ -163,6 +179,7 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
 
       {/* SECTION 4 — SELECTED WORK */}
       <section id="selected-work" className="scroll-mt-24 border-y border-line bg-surface-2/60 px-4 py-20 sm:px-6 md:px-10 md:py-28" aria-labelledby="selected-work-heading">
@@ -231,25 +248,34 @@ export default async function HomePage() {
             }
             description="Different businesses, different pressures. The solutions rhyme — the workflows differ. Explore the challenges and systems that fit your world."
           />
-          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="relative mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div aria-hidden className="liquid-distort-soft animate-blob pointer-events-none absolute top-[30%] left-[38%] hidden h-80 w-80 bg-gradient-to-br from-electric/15 via-royal/15 to-crimson/15 blur-2xl lg:block" />
             {INDUSTRIES.map((industry, i) => {
               const Icon = INDUSTRY_ICONS[industry.slug as keyof typeof INDUSTRY_ICONS] ?? Briefcase;
               return (
                 <Reveal key={industry.slug} delay={(i % 3) * 110}>
                   <Link
                     href={`/industries/${industry.slug}`}
-                    className="group relative block h-full overflow-hidden rounded-[var(--radius-card)] border border-line bg-ivory p-7 transition-all duration-500 hover:-translate-y-1 hover:border-gold/50 hover:shadow-lift"
+                    className={cn(
+                      "group relative block h-full overflow-hidden rounded-[var(--radius-glass)] bg-gradient-to-br p-6 shadow-lift transition-all duration-700 hover:-translate-y-1.5 hover:shadow-[0_36px_80px_-30px_rgba(3,2,6,0.7)] sm:p-7",
+                      INDUSTRY_AMBIENT[i % INDUSTRY_AMBIENT.length],
+                    )}
                     aria-label={`Explore solutions for ${industry.title}`}
                   >
-                    <span aria-hidden className="absolute -top-16 -right-16 h-40 w-40 rounded-full bg-gold/12 blur-2xl opacity-0 transition-opacity duration-700 group-hover:opacity-100" />
-                    <span className="relative inline-flex h-12 w-12 items-center justify-center rounded-xl bg-abyss text-gold-pale transition-transform duration-500 group-hover:scale-110">
-                      <Icon className="h-6 w-6" aria-hidden />
+                    <span aria-hidden className="absolute -top-10 -right-10 h-32 w-32 rounded-full bg-white/10 blur-2xl transition-opacity duration-700 group-hover:opacity-100" />
+                    <span className="relative flex items-start justify-between">
+                      <span className="glass-liquid inline-flex h-13 w-13 items-center justify-center rounded-2xl text-gold-pale transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-3">
+                        <Icon className="h-6 w-6" aria-hidden />
+                      </span>
+                      <span className="font-mono text-[11px] tracking-[0.24em] text-ivory/50">{String(i + 1).padStart(2, "0")}</span>
                     </span>
-                    <h3 className="relative mt-5 font-display text-xl leading-snug font-bold text-ink">{industry.title}</h3>
-                    <p className="relative mt-2.5 line-clamp-3 text-sm leading-relaxed text-ink-soft">{industry.summary}</p>
-                    <span className="relative mt-5 inline-flex items-center gap-2 font-cinzel text-[11px] font-bold tracking-[0.2em] text-crimson uppercase">
-                      See Solutions
-                      <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
+                    <span className="glass-liquid relative mt-16 block rounded-2xl p-5 text-ivory sm:mt-20">
+                      <span className="block font-display text-xl leading-snug font-bold tracking-[-0.01em]">{industry.title}</span>
+                      <span className="mt-2 block line-clamp-3 text-sm leading-relaxed text-ivory/75">{industry.summary}</span>
+                      <span className="mt-5 inline-flex items-center gap-2 font-mono text-[10px] font-medium tracking-[0.2em] text-gold-pale uppercase">
+                        See Solutions
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
+                      </span>
                     </span>
                   </Link>
                 </Reveal>
@@ -258,6 +284,7 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
 
       {/* SECTION 7 — WHY LUNA */}
       <section id="why-luna" className="mesh-dark noise-overlay relative overflow-hidden px-4 py-20 text-ivory sm:px-6 md:px-10 md:py-28" aria-labelledby="why-luna-heading">
@@ -268,6 +295,17 @@ export default async function HomePage() {
             <Reveal>
               <div className="relative mx-auto max-w-sm">
                 <div aria-hidden className="absolute -inset-6 rounded-full bg-gold/15 blur-3xl" />
+                <div
+                  aria-hidden
+                  className="animate-spin-slow absolute -inset-2.5 rounded-full opacity-70 blur-[2px]"
+                  style={{
+                    background:
+                      "conic-gradient(from 0deg, rgba(212,175,55,0) 0deg, rgba(212,175,55,0.55) 60deg, rgba(91,140,255,0.4) 130deg, rgba(190,18,60,0.35) 210deg, rgba(124,58,237,0.4) 290deg, rgba(212,175,55,0) 360deg)",
+                    maskImage: "radial-gradient(closest-side, transparent 78%, #000 79%, #000 92%, transparent 93%)",
+                    WebkitMaskImage: "radial-gradient(closest-side, transparent 78%, #000 79%, #000 92%, transparent 93%)",
+                  }}
+                />
+                <div aria-hidden className="absolute -inset-1 rounded-full border border-gold/30" />
                 <Image
                   src={siteConfig.logo}
                   alt={`${siteConfig.name} official crest — gold crescent and M monogram`}
@@ -297,13 +335,13 @@ export default async function HomePage() {
             <div className="mt-10 grid gap-5 sm:grid-cols-2">
               {WHY_LUNA.map((item, i) => (
                 <Reveal key={item.title} delay={i * 100}>
-                  <div className="glass-dark h-full rounded-[var(--radius-card)] p-6 transition-transform duration-500 hover:-translate-y-1">
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-gold-bright to-[#8a5f14] text-[#241a05]">
+                  <CrystalCard variant={i % 2 === 0 ? "liquid" : "crystal"} tilt className="rounded-[var(--radius-glass)] p-6 text-ivory">
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-gold-bright to-[#8a5f14] text-[#241a05] shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]">
                       <Check className="h-4.5 w-4.5" aria-hidden />
                     </span>
-                    <h3 className="mt-4 font-display text-lg font-bold text-ivory">{item.title}</h3>
+                    <h3 className="mt-4 font-display text-lg font-bold tracking-[-0.01em] text-ivory">{item.title}</h3>
                     <p className="mt-2 text-sm leading-relaxed text-ivory/70">{item.detail}</p>
-                  </div>
+                  </CrystalCard>
                 </Reveal>
               ))}
             </div>

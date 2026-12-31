@@ -76,7 +76,7 @@ export default async function DepartmentPage({ params }: Params) {
               <Reveal key={cap.slug} delay={(i % 3) * 100}>
                 <Link
                   href={`/services/${dept.slug}/${cap.slug}`}
-                  className="group flex h-full flex-col rounded-[var(--radius-card)] border border-line bg-surface p-7 transition-all duration-500 hover:-translate-y-1.5 hover:border-gold/60 hover:shadow-lift"
+                  className="group flex h-full flex-col rounded-[var(--radius-card)] glass-frosted p-7 transition-all duration-500 hover:-translate-y-1.5 hover:border-gold/60 hover:shadow-lift"
                   aria-label={`Learn more about ${cap.title}`}
                 >
                   <span className={cn("inline-flex w-fit rounded-full px-3 py-1.5 font-cinzel text-[9px] font-bold tracking-[0.2em] uppercase transition-colors", ACCENT_CHIP[dept.accent])}>
@@ -93,7 +93,7 @@ export default async function DepartmentPage({ params }: Params) {
           </div>
 
           <Reveal delay={100}>
-            <div className="mt-14 grid gap-5 rounded-[1.5rem] border border-line bg-surface p-8 shadow-lift sm:p-10 lg:grid-cols-12">
+            <div className="mt-14 grid gap-5 rounded-[1.5rem] glass-frosted p-8 shadow-lift sm:p-10 lg:grid-cols-12">
               <div className="lg:col-span-5">
                 <h2 className="font-display text-2xl font-bold text-ink">How {dept.name.replace("LUNA ", "Luna ")} engagements begin</h2>
                 <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">

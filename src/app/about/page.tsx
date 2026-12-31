@@ -196,7 +196,7 @@ export default async function AboutPage() {
           <ol className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {APPROACH.map((step, i) => (
               <Reveal key={step.step} delay={i * 110}>
-                <li className="relative h-full rounded-[var(--radius-card)] border border-line bg-surface p-7 shadow-lift">
+                <li className="relative h-full rounded-[var(--radius-card)] glass-frosted p-7 shadow-lift">
                   <span aria-hidden className="font-display text-5xl font-bold text-gold/25">{String(i + 1).padStart(2, "0")}</span>
                   <h3 className="mt-3 flex items-center gap-2 font-display text-xl font-bold text-ink uppercase">
                     <Target className="h-5 w-5 text-crimson" aria-hidden /> {step.step}

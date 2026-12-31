@@ -98,20 +98,20 @@ export function GalleryGrid({ items, categories }: { items: GalleryItem[]; categ
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.97 }}
               transition={{ duration: 0.5, ease: EASE_LUNA }}
-              className="group relative mb-5 break-inside-avoid overflow-hidden rounded-[var(--radius-card)] border border-line bg-abyss shadow-lift"
+              className="glass-frosted group relative mb-5 break-inside-avoid overflow-hidden rounded-[var(--radius-card)] p-2 shadow-lift"
             >
               <button
                 type="button"
                 id={`gallery-open-${item.id}`}
                 onClick={() => open(item.id)}
-                className="block w-full cursor-zoom-in"
+                className="block w-full cursor-zoom-in overflow-hidden rounded-[0.9rem]"
                 aria-label={`Open ${item.title} — ${item.altText || item.caption || "gallery media"}`}
               >
                 {item.kind === "video" ? (
                   <span className="relative block">
                     <video src={item.url} preload="metadata" muted playsInline className="w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
                     <span className="absolute inset-0 flex items-center justify-center bg-abyss/30 transition-colors group-hover:bg-abyss/45">
-                      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-ivory/90 text-abyss shadow-glass-dark transition-transform duration-300 group-hover:scale-110">
+                      <span className="glass-liquid flex h-14 w-14 items-center justify-center rounded-full text-ivory shadow-glass-dark transition-transform duration-300 group-hover:scale-110">
                         <Play className="ml-0.5 h-6 w-6" aria-hidden />
                       </span>
                     </span>
@@ -126,7 +126,7 @@ export function GalleryGrid({ items, categories }: { items: GalleryItem[]; categ
                   />
                 )}
               </button>
-              <figcaption className="flex items-center justify-between gap-3 bg-surface px-5 py-3.5">
+              <figcaption className="flex items-center justify-between gap-3 px-3 pt-3 pb-2">
                 <span className="min-w-0">
                   <span className="block truncate font-display text-[15px] font-bold text-ink">{item.title}</span>
                   {(item.caption || item.categoryLabel) && (
@@ -134,7 +134,7 @@ export function GalleryGrid({ items, categories }: { items: GalleryItem[]; categ
                   )}
                 </span>
                 {item.featured && (
-                  <span className="shrink-0 rounded-full bg-gold/15 px-2.5 py-1 font-cinzel text-[9px] font-bold tracking-[0.18em] text-[#7c5410] uppercase">
+                  <span className="glass-frosted shrink-0 rounded-full px-2.5 py-1 font-mono text-[9px] font-medium tracking-[0.18em] text-[#7c5410] uppercase">
                     Featured
                   </span>
                 )}
@@ -197,7 +197,7 @@ export function GalleryGrid({ items, categories }: { items: GalleryItem[]; categ
               initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.35, ease: EASE_LUNA }}
-              className="max-h-full w-full max-w-5xl overflow-hidden rounded-2xl shadow-glass-dark"
+              className="glass-crystal max-h-full w-full max-w-5xl overflow-hidden rounded-[1.4rem] p-2 shadow-glass-dark"
               onClick={(e) => e.stopPropagation()}
             >
               {current.kind === "video" ? (
@@ -206,12 +206,12 @@ export function GalleryGrid({ items, categories }: { items: GalleryItem[]; categ
                 // eslint-disable-next-line @next/next/no-img-element -- storage-hosted media URLs are dynamic
                 <img src={current.url} alt={current.altText} className="max-h-[76svh] w-full object-contain bg-abyss" />
               )}
-              <figcaption className="bg-surface px-6 py-4">
-                <p className="font-display text-lg font-bold text-ink">{current.title}</p>
+              <figcaption className="px-4 pt-4 pb-2 text-ivory">
+                <p className="font-display text-lg font-extrabold tracking-[-0.01em] text-ivory">{current.title}</p>
                 {(current.caption || current.description) && (
-                  <p className="mt-1 text-sm text-ink-soft">{current.caption || current.description}</p>
+                  <p className="mt-1 text-sm text-ivory/75">{current.caption || current.description}</p>
                 )}
-                <p className="mt-2 font-mono text-[11px] tracking-[0.16em] text-ink-faint uppercase" aria-live="polite">
+                <p className="mt-2 font-mono text-[11px] tracking-[0.16em] text-gold-pale/80 uppercase" aria-live="polite">
                   {index + 1} of {visible.length}
                   {current.categoryLabel ? ` · ${current.categoryLabel}` : ""}
                 </p>

@@ -1,12 +1,13 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   MANAGED BY LUNA — Design tokens
-   Extracted from the original brand assets (crest, favicon, cosmic imagery):
-   abyss #030206 · champagne gold #d4af37 · platinum silver · crimson rose
-   #881337 · royal violet #4c1d95 · electric rim blue.
-   Light premium surfaces reinterpret the dark identity for content pages;
-   dark cinematic surfaces carry the crest artwork where it belongs.
+   MANAGED BY LUNA — LIQUID EXPERIENCE design system
+   Brand family preserved and rebalanced into a luminous system:
+   abyss · ivory · champagne gold · crimson · violet · electric blue.
+   Typography: Montserrat display (editorial sans) · Cinzel (logo lockup
+   only) · Cormorant Garamond (serif accents) · Space Grotesk (labels).
+   Glass is multi-layered: tint + diffusion gradient + specular edge +
+   inner reflection + depth shadow. See src/components/glass/.
    ========================================================================== */
 
 @theme inline {
@@ -25,27 +26,33 @@
   --color-gold-bright: #d4af37;
   --color-gold-pale: #fde68a;
   --color-champagne: #e9ddc3;
+  --color-champagne-bright: #f7ecd2;
 
   --color-crimson: #9f1239;
   --color-crimson-bright: #be123c;
   --color-violet-brand: #5b21b6;
   --color-royal: #4c1d95;
   --color-electric: #2563eb;
+  --color-electric-bright: #5b8cff;
 
   --color-line: rgba(28, 22, 38, 0.1);
   --color-line-light: rgba(250, 247, 241, 0.12);
 
-  --font-display: var(--font-cinzel), "Cinzel", Georgia, serif;
+  --font-display: var(--font-montserrat), "Montserrat", -apple-system, "Segoe UI", sans-serif;
+  --font-logo: var(--font-cinzel), "Cinzel", Georgia, serif;
   --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
   --font-sans: var(--font-montserrat), "Montserrat", -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-grotesk), "Space Grotesk", ui-monospace, monospace;
 
   --radius-card: 1.25rem;
+  --radius-glass: 1.5rem;
   --radius-pill: 999px;
 
   --shadow-lift: 0 24px 60px -24px rgba(28, 22, 38, 0.28);
   --shadow-gold: 0 18px 45px -18px rgba(184, 134, 43, 0.5);
   --shadow-glass-dark: 0 18px 50px -18px rgba(3, 2, 6, 0.65);
+  --shadow-crystal: 0 30px 70px -30px rgba(3, 2, 6, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --shadow-liquid-glow: 0 0 0 1px rgba(212, 175, 55, 0.12), 0 24px 60px -20px rgba(76, 29, 149, 0.45);
 
   --ease-luna: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-luna: 700ms;
@@ -63,12 +70,20 @@
     radial-gradient(55% 45% at 8% 12%, rgba(212, 175, 55, 0.14), transparent 65%),
     radial-gradient(50% 50% at 92% 8%, rgba(190, 18, 60, 0.09), transparent 65%),
     radial-gradient(60% 55% at 50% 100%, rgba(91, 33, 182, 0.08), transparent 70%);
+  /* Slow pearl drift — electric → violet → crimson → champagne */
+  --gradient-iridescent:
+    linear-gradient(115deg,
+      rgba(91, 140, 255, 0.22) 0%,
+      rgba(124, 58, 237, 0.16) 28%,
+      rgba(190, 18, 60, 0.14) 52%,
+      rgba(212, 175, 55, 0.18) 76%,
+      rgba(91, 140, 255, 0.22) 100%);
   --noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
 }
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5.5rem;
+  scroll-padding-top: 6.5rem;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -114,8 +129,18 @@ body {
   -webkit-text-fill-color: transparent;
   color: transparent;
 }
+/* Pearl iridescence for select display words (dark sections) */
+.text-iridescent-gradient {
+  background: linear-gradient(110deg, #f7ecd2 0%, #d4af37 22%, #9db8ff 48%, #c4a6f5 68%, #f3a8bc 86%, #f7ecd2 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: luna-iridesce 14s ease-in-out infinite alternate;
+}
 
-/* ---------- Surfaces ---------- */
+/* ---------- Atmosphere ---------- */
 .mesh-dark {
   background-color: var(--color-abyss);
   background-image: var(--gradient-brand-mesh);
@@ -123,26 +148,167 @@ body {
 .mesh-light {
   background-image: var(--gradient-ivory-mesh);
 }
-.glass-light {
-  background: rgba(255, 253, 249, 0.72);
-  backdrop-filter: blur(18px) saturate(1.4);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  box-shadow: 0 18px 45px -22px rgba(28, 22, 38, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-}
-.glass-dark {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
-  backdrop-filter: blur(20px) saturate(1.5);
-  -webkit-backdrop-filter: blur(20px) saturate(1.5);
-  border: 1px solid rgba(250, 247, 241, 0.16);
-  box-shadow: 0 24px 55px -22px rgba(3, 2, 6, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-}
 .noise-overlay::after {
   content: "";
   position: absolute;
   inset: 0;
   background-image: var(--noise);
   pointer-events: none;
+}
+
+/* Water distortion (decorative layers only — never on text/controls).
+   The #luna-liquid SVG filter is defined in <LiquidFilters/>. */
+.liquid-distort {
+  filter: url(#luna-liquid);
+}
+.liquid-distort-soft {
+  filter: url(#luna-liquid-soft);
+}
+
+@layer components {
+/* ---------- Liquid glass system ----------
+   Layered recipe: tint gradient + light diffusion + blur/saturate +
+   gradient border + specular top edge (::before) + inner reflection
+   (::after) + depth shadow. Variants tune tint & behaviour.            */
+
+/* Base shared properties */
+.glass-frosted,
+.glass-crystal,
+.glass-liquid,
+.glass-iridescent,
+.glass-light,
+.glass-dark {
+  position: relative;
+  -webkit-backdrop-filter: blur(18px) saturate(1.5) brightness(1.04);
+  backdrop-filter: blur(18px) saturate(1.5) brightness(1.04);
+}
+
+/* Specular edge — bright refractive highlight along the top rim */
+.glass-frosted::before,
+.glass-crystal::before,
+.glass-liquid::before,
+.glass-iridescent::before,
+.glass-light::before,
+.glass-dark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.12) 32%, rgba(255, 255, 255, 0.04) 60%, rgba(212, 175, 55, 0.28));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+/* Diagonal inner reflection — a soft band of light crossing the surface */
+.glass-crystal::after,
+.glass-liquid::after,
+.glass-iridescent::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 60% at 18% 0%, rgba(255, 255, 255, 0.16), transparent 55%),
+    linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.07) 48%, transparent 66%);
+}
+
+/* Frosted — light smoky glass for ivory sections */
+.glass-frosted {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.66), rgba(255, 253, 249, 0.42) 55%, rgba(247, 236, 210, 0.5)),
+    radial-gradient(90% 70% at 20% 0%, rgba(212, 175, 55, 0.1), transparent 60%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow:
+    0 22px 50px -24px rgba(28, 22, 38, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -12px 24px -18px rgba(76, 29, 149, 0.25);
+}
+
+/* Crystal — transparent edges, double-border feel, tinted depth (dark UI) */
+.glass-crystal {
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.045) 45%, rgba(91, 140, 255, 0.06)),
+    radial-gradient(100% 80% at 85% 100%, rgba(190, 18, 60, 0.1), transparent 60%);
+  border: 1px solid rgba(250, 247, 241, 0.14);
+  box-shadow:
+    0 26px 60px -24px rgba(3, 2, 6, 0.75),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -18px 30px -22px rgba(37, 99, 235, 0.35);
+}
+
+/* Liquid — smoky translucent, chromatic rim light, slow sheen drift */
+.glass-liquid {
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03) 50%, rgba(212, 175, 55, 0.07)),
+    radial-gradient(80% 90% at 0% 0%, rgba(91, 140, 255, 0.14), transparent 55%),
+    radial-gradient(80% 90% at 100% 100%, rgba(190, 18, 60, 0.12), transparent 55%);
+  border: 1px solid rgba(250, 247, 241, 0.16);
+  box-shadow:
+    0 28px 65px -24px rgba(3, 2, 6, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 6px 0 24px -14px rgba(91, 140, 255, 0.35),
+    inset -6px 0 24px -14px rgba(190, 18, 60, 0.3);
+}
+
+/* Iridescent — pearl surface, drifting brand-colour reflections */
+.glass-iridescent {
+  background:
+    var(--gradient-iridescent),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+  background-size: 220% 220%, 100% 100%;
+  background-position: 0% 40%, 0 0;
+  border: 1px solid rgba(250, 247, 241, 0.18);
+  box-shadow:
+    0 30px 70px -26px rgba(3, 2, 6, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -22px 34px -24px rgba(124, 58, 237, 0.45);
+  animation: luna-iridesce 16s ease-in-out infinite alternate;
+}
+
+/* Legacy names — upgraded in place so every existing usage becomes layered glass */
+.glass-light {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(255, 253, 249, 0.58) 55%, rgba(247, 236, 210, 0.62)),
+    radial-gradient(90% 70% at 20% 0%, rgba(212, 175, 55, 0.12), transparent 60%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 18px 45px -22px rgba(28, 22, 38, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -12px 24px -18px rgba(76, 29, 149, 0.22);
+}
+.glass-dark {
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.035) 50%, rgba(212, 175, 55, 0.06)),
+    radial-gradient(80% 90% at 0% 0%, rgba(91, 140, 255, 0.1), transparent 55%),
+    radial-gradient(80% 90% at 100% 100%, rgba(190, 18, 60, 0.09), transparent 55%);
+  border: 1px solid rgba(250, 247, 241, 0.16);
+  box-shadow:
+    0 24px 55px -22px rgba(3, 2, 6, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -16px 28px -20px rgba(37, 99, 235, 0.3);
+}
+
+/* Interactive glass — hover lift of light, never layout change */
+.glass-interactive {
+  transition: transform 600ms var(--ease-luna), box-shadow 600ms var(--ease-luna), border-color 600ms var(--ease-luna), filter 600ms var(--ease-luna);
+}
+.glass-interactive:hover {
+  filter: brightness(1.07) saturate(1.12);
+}
+
+/* Tilt wrapper perspective helper */
+.tilt-scene {
+  perspective: 1200px;
+}
+.tilt-card {
+  transform-style: preserve-3d;
+  will-change: transform;
 }
 
 /* Liquid sheen sweep (buttons/cards) */
@@ -162,6 +328,30 @@ body {
 .liquid-sheen:hover::before,
 .liquid-sheen:focus-visible::before {
   transform: translateX(60%);
+}
+
+/* Button ripple (JS-positioned span.luna-ripple) */
+.luna-ripple-host {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.luna-ripple {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.18) 45%, transparent 70%);
+  transform: translate(-50%, -50%) scale(0);
+  animation: luna-ripple 700ms ease-out forwards;
+  z-index: 0;
+}
+@keyframes luna-ripple {
+  to {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+
 }
 
 /* ---------- Marquee ---------- */
@@ -205,6 +395,39 @@ body {
 }
 .animate-kenburns {
   animation: luna-kenburns 28s ease-in-out infinite alternate;
+}
+
+/* Organic liquid blob morph */
+@keyframes luna-blob {
+  0%, 100% { border-radius: 58% 42% 55% 45% / 55% 48% 52% 45%; }
+  33% { border-radius: 45% 55% 48% 52% / 60% 42% 58% 40%; }
+  66% { border-radius: 52% 48% 60% 40% / 45% 58% 42% 55%; }
+}
+.animate-blob {
+  animation: luna-blob 18s ease-in-out infinite;
+}
+
+/* Iridescent drift */
+@keyframes luna-iridesce {
+  from { background-position: 0% 40%, 0 0; }
+  to { background-position: 90% 60%, 0 0; }
+}
+
+/* Slow rotating conic halo */
+@keyframes luna-spin-slow {
+  to { transform: rotate(360deg); }
+}
+.animate-spin-slow {
+  animation: luna-spin-slow 26s linear infinite;
+}
+
+/* Typing indicator dots (Luna AI visual prep) */
+@keyframes luna-typing {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.35; }
+  30% { transform: translateY(-3px); opacity: 1; }
+}
+.typing-dot {
+  animation: luna-typing 1.4s ease-in-out infinite;
 }
 
 /* Portrait unification grade (CSS only — faces untouched) */
@@ -256,6 +479,31 @@ body {
 .skip-link:focus {
   left: 1rem;
   top: 1rem;
+}
+
+@layer components {
+/* Small screens: lighter glass weight (perf + touch clarity) */
+@media (max-width: 767px) {
+  .glass-frosted,
+  .glass-crystal,
+  .glass-liquid,
+  .glass-iridescent,
+  .glass-light,
+  .glass-dark {
+    -webkit-backdrop-filter: blur(10px) saturate(1.3);
+    backdrop-filter: blur(10px) saturate(1.3);
+  }
+}
+
+/* No backdrop-filter support: keep surfaces legible with stronger tints */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-frosted, .glass-light {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(250, 247, 241, 0.94));
+  }
+  .glass-crystal, .glass-liquid, .glass-iridescent, .glass-dark {
+    background: linear-gradient(150deg, rgba(28, 22, 38, 0.92), rgba(10, 7, 20, 0.9));
+  }
+}
 }
 
 /* Reduced motion — honor globally */

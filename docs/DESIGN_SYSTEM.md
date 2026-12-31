@@ -69,3 +69,27 @@ brief.
 - Global `prefers-reduced-motion` kill-switch (animations/transitions ~0ms).
 - No hover-only functionality; all controls are real links/buttons ≥44px targets.
 - Body text contrast: ink `#1c1626` on ivory (AAA); gold text only for large/display or dark-surface use.
+
+
+## Addendum — Luna Liquid Experience (2026-12-31)
+
+The visual system evolved into a layered liquid-glass language while
+preserving the brand palette (abyss, ivory, champagne gold, crimson,
+violet, electric) and the crest/logo lockup:
+
+- **Glass recipe** (`src/app/globals.css`, `@layer components`):
+  tint gradient + light diffusion + `backdrop-filter` blur/saturate +
+  masked specular edge + inner reflection + depth shadow. Variants:
+  `glass-frosted` (light), `glass-crystal`, `glass-liquid` (chromatic
+  rim), `glass-iridescent` (animated pearl). Legacy `glass-light` /
+  `glass-dark` were upgraded in place.
+- **Components**: `src/components/glass/` (panels, cards, buttons,
+  badges, modal, tooltip, inputs, floating elements, tilt/magnetic).
+- **Water**: SVG turbulence displacement (`#luna-liquid`) on decorative
+  layers only; blob morphs; press ripples.
+- **3D hero**: Three.js physical glass crescent in
+  `src/components/three/liquid-crescent.tsx` — lazy, desktop-gated,
+  artwork fallback.
+- **Type**: Montserrat display · Space Grotesk labels · Cormorant
+  accents · Cinzel reserved for the logo lockup.
+- Full audit + verification log: `VISUAL_QA.md`.

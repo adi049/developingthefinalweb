@@ -64,7 +64,7 @@ export default async function IndustryPage({ params }: Params) {
               <ul className="mt-8 space-y-4">
                 {industry.challenges.map((challenge, i) => (
                   <Reveal key={challenge} delay={i * 90}>
-                    <li className="flex items-start gap-3.5 rounded-2xl border border-line bg-surface p-5 shadow-lift">
+                    <li className="flex items-start gap-3.5 rounded-2xl glass-frosted p-5 shadow-lift">
                       <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-crimson/10 text-crimson">
                         <AlertTriangle className="h-4 w-4" aria-hidden />
                       </span>
@@ -88,7 +88,7 @@ export default async function IndustryPage({ params }: Params) {
               <div className="mt-8 space-y-5">
                 {industry.solutions.map((solution, i) => (
                   <Reveal key={solution.title} delay={i * 100}>
-                    <article className="group rounded-[var(--radius-card)] border border-line bg-surface p-7 shadow-lift transition-all duration-500 hover:-translate-y-1 hover:border-gold/60 sm:p-8">
+                    <article className="group rounded-[var(--radius-card)] glass-frosted p-7 shadow-lift transition-all duration-500 hover:-translate-y-1 hover:border-gold/60 sm:p-8">
                       <div className="flex items-start gap-4">
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-gold-bright to-[#8a5f14] font-display text-sm font-bold text-[#241a05]">
                           {String(i + 1).padStart(2, "0")}
@@ -106,7 +106,7 @@ export default async function IndustryPage({ params }: Params) {
           </div>
 
           <Reveal delay={80}>
-            <div className="mt-16 rounded-[1.5rem] border border-line bg-surface p-8 shadow-lift sm:p-10">
+            <div className="mt-16 rounded-[1.5rem] glass-frosted p-8 shadow-lift sm:p-10">
               <h2 className="flex items-center gap-2.5 font-display text-2xl font-bold text-ink">
                 <Workflow className="h-6 w-6 text-gold" aria-hidden /> An Example Workflow
               </h2>
@@ -142,7 +142,7 @@ export default async function IndustryPage({ params }: Params) {
                     <li>
                       <Link
                         href={service.href}
-                        className="group flex h-full items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-5 py-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/60 hover:shadow-lift"
+                        className="group flex h-full items-center justify-between gap-3 rounded-2xl glass-frosted px-5 py-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/60 hover:shadow-lift"
                       >
                         <span className="flex items-center gap-3">
                           <Check className="h-4.5 w-4.5 shrink-0 text-gold" aria-hidden />

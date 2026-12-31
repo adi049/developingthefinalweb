@@ -69,8 +69,10 @@ export default async function ProjectPage({ params }: Params) {
       <section className="mesh-light px-4 py-16 sm:px-6 md:px-10 md:py-20" aria-label={`Case study: ${project.title}`}>
         <div className="mx-auto max-w-7xl">
           <Reveal>
-            <div className="overflow-hidden rounded-[1.5rem] shadow-glass-dark ring-1 ring-ink/10">
-              <ProjectCover project={project} priority className="aspect-[16/8]" />
+            <div className="glass-frosted rounded-[1.75rem] p-2 shadow-lift">
+              <div className="overflow-hidden rounded-[1.4rem]">
+                <ProjectCover project={project} priority className="aspect-[16/9] sm:aspect-[16/8]" />
+              </div>
             </div>
           </Reveal>
 
@@ -88,7 +90,7 @@ export default async function ProjectPage({ params }: Params) {
               <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {project.media.map((item, i) => (
                   <Reveal key={i} delay={(i % 3) * 90}>
-                    <figure className="group overflow-hidden rounded-[var(--radius-card)] border border-line bg-abyss shadow-lift">
+                    <figure className="glass-frosted group overflow-hidden rounded-[var(--radius-card)] p-2 shadow-lift">
                       {item.media.kind === "video" ? (
                         <video
                           src={item.media.src}
@@ -109,7 +111,7 @@ export default async function ProjectPage({ params }: Params) {
                         />
                       )}
                       {(item.caption ?? item.media.caption) && (
-                        <figcaption className="bg-surface px-5 py-3.5 text-sm text-ink-soft">
+                        <figcaption className="px-3 pt-3 pb-2 text-sm text-ink-soft">
                           {item.caption ?? item.media.caption}
                         </figcaption>
                       )}
@@ -161,8 +163,8 @@ export default async function ProjectPage({ params }: Params) {
 
             <div className="lg:col-span-5">
               <Reveal delay={140}>
-                <aside className="rounded-[1.5rem] border border-line bg-surface p-8 shadow-lift" aria-label="Project scope">
-                  <h2 className="font-display text-xl font-bold text-ink">Scope of Work</h2>
+                <aside className="glass-frosted rounded-[1.75rem] p-8 shadow-lift" aria-label="Project scope">
+                  <h2 className="font-display text-xl font-extrabold tracking-[-0.01em] text-ink">Scope of Work</h2>
                   <ul className="mt-6 space-y-3.5">
                     {project.scope.map((s) => (
                       <li key={s} className="flex items-start gap-3 text-[15px] text-ink-soft">
@@ -175,15 +177,15 @@ export default async function ProjectPage({ params }: Params) {
                   </ul>
                   <dl className="mt-8 space-y-3 border-t border-line pt-6 text-sm">
                     <div className="flex justify-between gap-4">
-                      <dt className="font-cinzel text-[11px] font-bold tracking-[0.2em] text-ink-faint uppercase">Category</dt>
+                      <dt className="font-mono text-[11px] font-medium tracking-[0.18em] text-ink-faint uppercase">Category</dt>
                       <dd className="text-right font-medium text-ink">{project.categoryLabel}</dd>
                     </div>
                     <div className="flex justify-between gap-4">
-                      <dt className="font-cinzel text-[11px] font-bold tracking-[0.2em] text-ink-faint uppercase">Industry</dt>
+                      <dt className="font-mono text-[11px] font-medium tracking-[0.18em] text-ink-faint uppercase">Industry</dt>
                       <dd className="text-right font-medium text-ink">{project.industry}</dd>
                     </div>
                     <div className="flex justify-between gap-4">
-                      <dt className="font-cinzel text-[11px] font-bold tracking-[0.2em] text-ink-faint uppercase">Status</dt>
+                      <dt className="font-mono text-[11px] font-medium tracking-[0.18em] text-ink-faint uppercase">Status</dt>
                       <dd className="text-right font-medium text-ink">Live</dd>
                     </div>
                   </dl>
@@ -193,13 +195,13 @@ export default async function ProjectPage({ params }: Params) {
           </div>
 
           <nav aria-label="More projects" className="mt-20">
-            <h2 className="font-cinzel text-[11px] font-bold tracking-[0.3em] text-ink-faint uppercase">More from the portfolio</h2>
+            <h2 className="font-mono text-[11px] font-medium tracking-[0.28em] text-ink-faint uppercase">More from the portfolio</h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-3">
               {others.map((other) => (
                 <Link
                   key={other.slug}
                   href={`/work/${other.slug}`}
-                  className="group flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-5 py-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/60 hover:shadow-lift"
+                  className="glass-frosted group flex items-center justify-between gap-3 rounded-2xl px-5 py-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/60 hover:shadow-lift"
                 >
                   <span>
                     <span className="block font-display text-base font-bold text-ink">{other.title}</span>
@@ -210,7 +212,7 @@ export default async function ProjectPage({ params }: Params) {
               ))}
             </div>
             <div className="mt-8 text-center">
-              <Link href="/work" className="group inline-flex items-center gap-2.5 font-cinzel text-[12px] font-bold tracking-[0.24em] text-ink uppercase transition-colors hover:text-crimson">
+              <Link href="/work" className="group inline-flex items-center gap-2.5 font-mono text-[12px] font-medium tracking-[0.2em] text-ink uppercase transition-colors hover:text-crimson">
                 View All Work <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
               </Link>
             </div>

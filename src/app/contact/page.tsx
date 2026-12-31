@@ -87,7 +87,7 @@ export default async function ContactPage({ searchParams }: SearchParams) {
                   <a
                     href={channel.href}
                     {...(channel.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="group flex items-center gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-6 transition-all duration-500 hover:-translate-y-1 hover:border-gold/60 hover:shadow-lift"
+                    className="group flex items-center gap-4 rounded-[var(--radius-card)] glass-frosted p-6 transition-all duration-500 hover:-translate-y-1 hover:border-gold/60 hover:shadow-lift"
                   >
                     <span className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-ivory">{channel.icon}</span>
                     <span className="min-w-0">
@@ -114,7 +114,7 @@ export default async function ContactPage({ searchParams }: SearchParams) {
             </Reveal>
 
             <Reveal delay={260}>
-              <div className="mt-6 rounded-[var(--radius-card)] border border-line bg-surface p-6">
+              <div className="mt-6 rounded-[var(--radius-card)] glass-frosted p-6">
                 <h3 className="flex items-center gap-2 font-display text-lg font-bold text-ink">
                   <Clock3 className="h-5 w-5 text-crimson" aria-hidden /> What happens next
                 </h3>
@@ -141,7 +141,7 @@ export default async function ContactPage({ searchParams }: SearchParams) {
 
           <div className="lg:col-span-8">
             <Reveal delay={120}>
-              <div className="rounded-[1.5rem] border border-line bg-surface p-7 shadow-lift sm:p-10">
+              <div className="rounded-[1.5rem] glass-frosted p-7 shadow-lift sm:p-10">
                 <h2 className="font-display text-[clamp(1.5rem,3vw,2.1rem)] font-bold text-ink">Project Enquiry</h2>
                 <p className="mt-2.5 max-w-xl text-[15px] leading-relaxed text-ink-soft">
                   A few details help us respond properly: your business, the service you have in mind, and what success

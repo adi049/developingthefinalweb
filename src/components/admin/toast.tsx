@@ -34,7 +34,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               exit={{ opacity: 0, y: 8 }}
               className={cn(
                 "pointer-events-auto flex items-center gap-2.5 rounded-2xl px-5 py-3.5 text-sm font-medium shadow-glass-dark backdrop-blur",
-                t.kind === "success" ? "bg-abyss text-ivory" : "bg-crimson text-white",
+                t.kind === "success" ? "glass-crystal text-ivory" : "bg-crimson/92 text-white backdrop-blur-md",
               )}
             >
               {t.kind === "success" ? (

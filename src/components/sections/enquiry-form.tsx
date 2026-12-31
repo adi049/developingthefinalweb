@@ -40,7 +40,7 @@ function validate(values: FormState): Errors {
 
 const inputClasses = (error?: string) =>
   cn(
-    "h-12 w-full rounded-xl border bg-surface px-4 text-[15px] text-ink placeholder:text-ink-faint transition-all focus:outline-none focus:ring-2",
+    "h-12 w-full rounded-xl border border-white/60 bg-white/70 px-4 text-[15px] text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_25px_-16px_rgba(28,22,38,0.35)] backdrop-blur-sm placeholder:text-ink-faint transition-all focus:outline-none focus:ring-2",
     error ? "border-crimson-bright focus:border-crimson focus:ring-crimson/20" : "border-ink/15 focus:border-gold focus:ring-gold/25",
   );
 

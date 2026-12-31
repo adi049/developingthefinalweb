@@ -5,17 +5,30 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Search, SearchX } from "lucide-react";
 import { ProjectCard } from "@/components/work/project-card";
+import { GlassInput } from "@/components/glass/glass-input";
 import type { PortfolioCategory, Project } from "@/lib/types";
 import { cn, EASE_LUNA } from "@/lib/utils";
 
 type Filter = string; // "all" or a portfolio_categories.slug (database-driven)
 
 /**
- * Portfolio gallery with category filters + search.
- * Data arrives from the repository layer — this component only renders.
- * Categories without verified public case studies yet show an honest
- * empty state instead of invented projects.
+ * Bento portfolio layout (asymmetric spans on large screens, clean
+ * two-column then stacked compositions below). Data arrives from the
+ * repository layer — this component only renders. Categories without
+ * verified public case studies show an honest empty state instead of
+ * invented projects.
  */
+const BENTO_SPANS = [
+  "lg:col-span-7 lg:row-span-2",
+  "lg:col-span-5",
+  "lg:col-span-5",
+  "lg:col-span-4",
+  "lg:col-span-4",
+  "lg:col-span-4",
+  "lg:col-span-5",
+  "lg:col-span-7",
+] as const;
+
 export function ProjectGallery({
   allProjects,
   categories,
@@ -59,10 +72,10 @@ export function ProjectGallery({
                 onClick={() => setFilter(cat.slug as Filter)}
                 aria-pressed={active}
                 className={cn(
-                  "rounded-full border px-4.5 py-2.5 font-cinzel text-[11px] font-semibold tracking-[0.16em] uppercase transition-all duration-300",
+                  "rounded-full px-4.5 py-2.5 font-mono text-[11px] font-medium tracking-[0.16em] uppercase transition-all duration-300",
                   active
-                    ? "border-transparent bg-abyss text-ivory shadow-glass-dark"
-                    : "border-ink/15 bg-surface text-ink-soft hover:border-gold hover:text-ink",
+                    ? "glass-dark text-ivory shadow-glass-dark"
+                    : "glass-frosted text-ink-soft hover:text-ink",
                 )}
               >
                 {cat.name}
@@ -75,12 +88,12 @@ export function ProjectGallery({
           <label className="relative block w-full max-w-xs">
             <span className="sr-only">Search projects</span>
             <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-ink-faint" aria-hidden />
-            <input
+            <GlassInput
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search projects…"
-              className="h-11 w-full rounded-full border border-ink/15 bg-surface pr-4 pl-11 text-sm text-ink placeholder:text-ink-faint focus:border-gold focus:ring-2 focus:ring-gold/30 focus:outline-none"
+              className="pl-11"
             />
           </label>
         )}
@@ -91,7 +104,10 @@ export function ProjectGallery({
       </p>
 
       {visible.length > 0 ? (
-        <motion.div layout={!reduce} className="mt-8 grid gap-7 sm:grid-cols-2 xl:grid-cols-3">
+        <motion.div
+          layout={!reduce}
+          className="mt-8 grid gap-6 sm:grid-cols-2 lg:auto-rows-[19rem] lg:grid-cols-12 lg:[grid-flow:dense]"
+        >
           <AnimatePresence mode="popLayout">
             {visible.map((project, i) => (
               <motion.div
@@ -101,14 +117,15 @@ export function ProjectGallery({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.97 }}
                 transition={{ duration: 0.55, delay: reduce ? 0 : i * 0.05, ease: EASE_LUNA }}
+                className={cn("lg:col-span-5", BENTO_SPANS[i % BENTO_SPANS.length])}
               >
-                <ProjectCard project={project} index={i} />
+                <ProjectCard project={project} index={i} featured={i === 0} />
               </motion.div>
             ))}
           </AnimatePresence>
         </motion.div>
       ) : (
-        <div className="mt-8 rounded-[var(--radius-card)] border border-dashed border-ink/20 bg-surface px-6 py-16 text-center">
+        <div className="glass-frosted mt-8 rounded-[var(--radius-card)] px-6 py-16 text-center">
           <SearchX className="mx-auto h-8 w-8 text-gold" aria-hidden />
           <h3 className="mt-4 font-display text-xl font-bold text-ink">
             {query ? "No projects match that search" : "New case studies are being prepared"}
@@ -125,13 +142,13 @@ export function ProjectGallery({
                 setFilter("all");
                 setQuery("");
               }}
-              className="rounded-full border border-ink/20 px-5 py-2.5 font-cinzel text-[11px] font-semibold tracking-[0.16em] uppercase transition-colors hover:border-gold"
+              className="glass-frosted rounded-full px-5 py-2.5 font-mono text-[11px] font-medium tracking-[0.16em] text-ink uppercase transition-colors hover:border-gold"
             >
               View All Work
             </button>
             <Link
               href="/services"
-              className="inline-flex items-center gap-2 rounded-full bg-abyss px-5 py-2.5 font-cinzel text-[11px] font-semibold tracking-[0.16em] text-ivory uppercase"
+              className="inline-flex items-center gap-2 rounded-full bg-abyss px-5 py-2.5 font-mono text-[11px] font-medium tracking-[0.16em] text-ivory uppercase"
             >
               Explore Services <ArrowRight className="h-3.5 w-3.5" aria-hidden />
             </Link>

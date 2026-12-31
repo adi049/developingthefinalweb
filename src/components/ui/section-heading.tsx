@@ -19,7 +19,7 @@ export function SectionHeading({ eyebrow, title, description, align = "left", da
       <Reveal>
         <p
           className={cn(
-            "flex items-center gap-3 font-cinzel text-[11px] font-semibold tracking-[0.38em] uppercase",
+            "flex items-center gap-3 font-mono text-[11px] font-medium tracking-[0.3em] uppercase",
             centered && "justify-center",
             dark ? "text-gold-pale/90" : "text-gold",
           )}

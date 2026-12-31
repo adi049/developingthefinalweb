@@ -45,7 +45,7 @@ function ArticleBody({ body }: { body: string[] }) {
   const flushList = (key: string) => {
     if (listBuffer.length === 0) return;
     nodes.push(
-      <ul key={key} className="space-y-2.5 rounded-2xl border border-line bg-surface p-6 sm:p-7">
+      <ul key={key} className="space-y-2.5 rounded-2xl glass-frosted p-6 sm:p-7">
         {listBuffer.map((item) => (
           <li key={item} className="flex items-start gap-3 text-[15px] leading-relaxed text-ink-soft sm:text-base">
             <span aria-hidden className="mt-[9px] h-2 w-2 shrink-0 rotate-45 bg-gradient-to-br from-gold-bright to-crimson" />
@@ -128,7 +128,7 @@ export default async function ArticlePage({ params }: Params) {
             </div>
           </Reveal>
           <Reveal delay={120}>
-            <div className="mt-14 rounded-[var(--radius-card)] border border-line bg-surface p-7 shadow-lift sm:p-9">
+            <div className="mt-14 rounded-[var(--radius-card)] glass-frosted p-7 shadow-lift sm:p-9">
               <p className="font-serif text-xl leading-relaxed text-ink italic">
                 Enjoyed this? We turn notes like these into working websites, automations and content systems.
               </p>
@@ -154,7 +154,7 @@ export default async function ArticlePage({ params }: Params) {
               <Link
                 key={rel.slug}
                 href={`/insights/${rel.slug}`}
-                className="group flex h-full flex-col rounded-[var(--radius-card)] border border-line bg-surface p-7 transition-all duration-500 hover:-translate-y-1.5 hover:border-gold/60 hover:shadow-lift"
+                className="group flex h-full flex-col rounded-[var(--radius-card)] glass-frosted p-7 transition-all duration-500 hover:-translate-y-1.5 hover:border-gold/60 hover:shadow-lift"
               >
                 <span className="w-fit rounded-full bg-gold/12 px-3 py-1.5 font-cinzel text-[9px] font-bold tracking-[0.2em] text-[#7c5410] uppercase">{rel.category}</span>
                 <h3 className="mt-4 flex-1 font-display text-xl leading-snug font-bold text-ink transition-colors group-hover:text-crimson">{rel.title}</h3>

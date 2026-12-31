@@ -44,19 +44,19 @@ export default async function AdminOverviewPage() {
 
       <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-5" aria-label="Key counts">
         {cards.map((c) => (
-          <Link key={c.label} href={c.href} className="group rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-lift transition-transform duration-300 hover:-translate-y-0.5">
+          <Link key={c.label} href={c.href} className="glass-frosted group rounded-[var(--radius-card)] p-5 shadow-lift transition-transform duration-300 hover:-translate-y-0.5">
             <c.icon className={`h-6 w-6 ${c.accent}`} aria-hidden />
             <p className="mt-3 font-display text-[34px] leading-none font-bold text-ink tabular-nums">{c.value}</p>
-            <p className="mt-1.5 font-cinzel text-[10px] font-bold tracking-[0.2em] text-ink-faint uppercase">{c.label}</p>
+            <p className="mt-1.5 font-mono text-[10px] font-medium tracking-[0.18em] text-ink-faint uppercase">{c.label}</p>
           </Link>
         ))}
       </section>
 
       <div className="mt-8 grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
-        <section className="rounded-[var(--radius-card)] border border-line bg-surface p-6 shadow-lift sm:p-7" aria-label="Recent inquiries">
+        <section className="glass-frosted rounded-[var(--radius-card)] p-6 shadow-lift sm:p-7" aria-label="Recent inquiries">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-xl font-bold text-ink">Latest inquiries</h2>
-            <Link href="/admin/inquiries" className="inline-flex items-center gap-1.5 font-cinzel text-[10px] font-bold tracking-[0.18em] text-gold-dark uppercase hover:text-ink">
+            <Link href="/admin/inquiries" className="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium tracking-[0.16em] text-gold-dark uppercase hover:text-ink">
               Open inbox <ArrowRight className="h-3.5 w-3.5" aria-hidden />
             </Link>
           </div>
@@ -79,10 +79,10 @@ export default async function AdminOverviewPage() {
           )}
         </section>
 
-        <section className="rounded-[var(--radius-card)] border border-line bg-surface p-6 shadow-lift sm:p-7" aria-label="Recent activity">
+        <section className="glass-frosted rounded-[var(--radius-card)] p-6 shadow-lift sm:p-7" aria-label="Recent activity">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2.5 font-display text-xl font-bold text-ink"><FileText className="h-5 w-5 text-gold" aria-hidden /> Recent activity</h2>
-            <Link href="/admin/activity" className="inline-flex items-center gap-1.5 font-cinzel text-[10px] font-bold tracking-[0.18em] text-gold-dark uppercase hover:text-ink">
+            <Link href="/admin/activity" className="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium tracking-[0.16em] text-gold-dark uppercase hover:text-ink">
               Full log <ArrowRight className="h-3.5 w-3.5" aria-hidden />
             </Link>
           </div>
@@ -113,7 +113,7 @@ export default async function AdminOverviewPage() {
         <h2 className="font-display text-xl font-bold text-ink">Quick actions</h2>
         <div className="mt-4 grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
           {quickLinks.map((q) => (
-            <Link key={q.href} href={q.href} className="group flex items-center justify-between gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-lift transition-all hover:-translate-y-0.5 hover:border-gold/60">
+            <Link key={q.href} href={q.href} className="glass-frosted group flex items-center justify-between gap-3 rounded-[var(--radius-card)] p-5 shadow-lift transition-all hover:-translate-y-0.5 hover:border-gold/60">
               <span>
                 <span className="block font-display text-[17px] font-bold text-ink">{q.label}</span>
                 <span className="mt-0.5 block text-[13px] text-ink-faint">{q.note}</span>

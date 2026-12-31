@@ -55,7 +55,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
           className={cn(
             "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium transition-all duration-200",
             isActive(item.href)
-              ? "bg-gradient-to-r from-gold/25 to-transparent text-ink shadow-[inset_2px_0_0_#d4af37]"
+              ? "glass-frosted text-ink shadow-[inset_2px_0_0_#d4af37,0_10px_24px_-14px_rgba(28,22,38,0.35)]"
               : "text-ink-soft hover:bg-ink/5 hover:text-ink",
           )}
         >
@@ -123,12 +123,12 @@ export function AdminShell({
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[17rem_1fr]">
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-screen border-r border-line bg-surface lg:block" aria-label="Admin sidebar">
+      <aside className="glass-frosted sticky top-0 hidden h-screen border-r border-white/60 lg:block" aria-label="Admin sidebar">
         {sidebarBody}
       </aside>
 
       {/* Mobile top bar */}
-      <div className="sticky top-0 z-40 flex items-center justify-between border-b border-line bg-ivory/90 px-4 py-3 backdrop-blur lg:hidden">
+      <div className="glass-frosted sticky top-0 z-40 flex items-center justify-between border-b border-white/60 px-4 py-3 lg:hidden">
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -138,7 +138,7 @@ export function AdminShell({
         >
           <Menu className="h-5 w-5" aria-hidden />
         </button>
-        <span className="font-cinzel text-[11px] font-bold tracking-[0.26em] text-ink uppercase">Luna Control Center</span>
+        <span className="font-mono text-[11px] font-medium tracking-[0.24em] text-ink uppercase">Luna Control Center</span>
         <span className="flex h-11 w-11 items-center justify-center rounded-full bg-abyss text-gold-pale">
           <Layers className="h-5 w-5" aria-hidden />
         </span>
@@ -148,7 +148,7 @@ export function AdminShell({
       {open && (
         <div className="fixed inset-0 z-[70] lg:hidden" role="dialog" aria-modal="true" aria-label="Admin navigation">
           <button type="button" aria-label="Close navigation" onClick={() => setOpen(false)} className="absolute inset-0 bg-abyss/60 backdrop-blur-sm" />
-          <aside className="absolute inset-y-0 left-0 w-[84vw] max-w-xs bg-surface shadow-glass-dark">
+          <aside className="glass-frosted absolute inset-y-0 left-0 w-[84vw] max-w-xs shadow-glass-dark">
             <button
               type="button"
               onClick={() => setOpen(false)}

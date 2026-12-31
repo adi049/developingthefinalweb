@@ -54,7 +54,7 @@ export function PostFilter({ posts, categories }: { posts: BlogPost[]; categorie
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search articles…"
-            className="h-11 w-full rounded-full border border-ink/15 bg-surface pr-4 pl-11 text-sm text-ink placeholder:text-ink-faint focus:border-gold focus:ring-2 focus:ring-gold/30 focus:outline-none"
+            className="h-12 w-full rounded-full border border-white/60 bg-white/55 pr-4 pl-11 text-sm text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md placeholder:text-ink-faint transition-all hover:border-gold/50 focus:border-gold focus:ring-2 focus:ring-gold/30 focus:outline-none"
           />
         </label>
       </div>
@@ -74,7 +74,7 @@ export function PostFilter({ posts, categories }: { posts: BlogPost[]; categorie
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.97 }}
                 transition={{ duration: 0.5, delay: reduce ? 0 : i * 0.05, ease: EASE_LUNA }}
-                className="group flex h-full flex-col rounded-[var(--radius-card)] border border-line bg-surface p-7 transition-all duration-500 hover:-translate-y-1.5 hover:border-gold/60 hover:shadow-lift sm:p-8"
+                className="group flex h-full flex-col rounded-[var(--radius-card)] glass-frosted p-7 transition-all duration-500 hover:-translate-y-1.5 hover:border-gold/60 hover:shadow-lift sm:p-8"
               >
                 <div className="flex items-center justify-between gap-3">
                   <span className="rounded-full bg-gold/12 px-3 py-1.5 font-cinzel text-[9px] font-bold tracking-[0.2em] text-[#7c5410] uppercase">

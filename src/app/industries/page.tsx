@@ -47,7 +47,7 @@ export default async function IndustriesPage() {
               <Reveal key={industry.slug} delay={(i % 3) * 110}>
                 <Link
                   href={`/industries/${industry.slug}`}
-                  className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface p-8 transition-all duration-500 hover:-translate-y-1.5 hover:border-gold/60 hover:shadow-lift"
+                  className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] glass-frosted p-8 transition-all duration-500 hover:-translate-y-1.5 hover:border-gold/60 hover:shadow-lift"
                   aria-label={`Read the ${industry.title} guide`}
                 >
                   <span aria-hidden className="absolute -top-20 -right-20 h-48 w-48 rounded-full bg-gold/12 opacity-0 blur-3xl transition-opacity duration-700 group-hover:opacity-100" />

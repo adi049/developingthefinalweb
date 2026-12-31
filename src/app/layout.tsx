@@ -19,6 +19,7 @@ import "./globals.css";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { FloatingActions } from "@/components/layout/floating-actions";
+import { LiquidFilters } from "@/components/glass/liquid-filters";
 import { defaultMetadata } from "@/lib/seo";
 import { departments as departmentsRepo, getSiteSettings } from "@/lib/repositories";
 import { siteConfig } from "@/config/site";
@@ -71,6 +72,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
       <body className="mesh-light min-h-screen bg-ivory font-sans text-ink antialiased">
+        <LiquidFilters />
         <a href="#main-content" className="skip-link font-cinzel text-[11px] font-bold tracking-[0.18em] uppercase">
           Skip to content
         </a>

@@ -37,7 +37,10 @@ export function Footer({
 
   return (
     <footer className="mesh-dark noise-overlay relative overflow-hidden text-ivory">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold-bright/70 to-transparent" />
       <div aria-hidden className="pointer-events-none absolute -top-32 left-1/2 h-80 w-[42rem] -translate-x-1/2 rounded-full bg-gold/10 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute -right-32 -bottom-40 h-96 w-96 rounded-full bg-royal/20 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-32 -left-24 h-80 w-80 rounded-full bg-crimson/15 blur-3xl" />
       <div className="relative z-10 mx-auto max-w-7xl px-4 pt-16 pb-8 sm:px-6 md:px-10 md:pt-20">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">

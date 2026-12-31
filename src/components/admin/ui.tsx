@@ -7,15 +7,15 @@ import { cn } from "@/lib/utils";
 /* ---------- form primitives (admin forms share the public surface language) ---------- */
 
 export const adminInputClass =
-  "h-11 w-full rounded-xl border border-ink/15 bg-surface px-3.5 text-[15px] text-ink placeholder:text-ink-faint transition-all focus:border-gold focus:ring-2 focus:ring-gold/25 focus:outline-none disabled:opacity-60";
+  "h-11 w-full rounded-xl border border-white/60 bg-white/70 px-3.5 text-[15px] text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-sm placeholder:text-ink-faint transition-all focus:border-gold focus:ring-2 focus:ring-gold/25 focus:outline-none disabled:opacity-60";
 
 export const adminTextareaClass =
-  "w-full rounded-xl border border-ink/15 bg-surface px-3.5 py-3 text-[15px] leading-relaxed text-ink placeholder:text-ink-faint transition-all focus:border-gold focus:ring-2 focus:ring-gold/25 focus:outline-none disabled:opacity-60";
+  "w-full rounded-xl border border-white/60 bg-white/70 px-3.5 py-3 text-[15px] leading-relaxed text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-sm placeholder:text-ink-faint transition-all focus:border-gold focus:ring-2 focus:ring-gold/25 focus:outline-none disabled:opacity-60";
 
 export function AdminField({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block font-cinzel text-[11px] font-bold tracking-[0.18em] text-ink uppercase">{label}</span>
+      <span className="mb-1.5 block font-mono text-[11px] font-medium tracking-[0.16em] text-ink uppercase">{label}</span>
       {children}
       {hint && <span className="mt-1.5 block text-xs text-ink-faint">{hint}</span>}
     </label>
@@ -34,7 +34,7 @@ export function StatusBadge({ status }: { status: string }) {
     lost: "bg-ink/8 text-ink-faint border-ink/15",
   };
   return (
-    <span className={cn("inline-flex shrink-0 items-center rounded-full border px-2.5 py-1 font-cinzel text-[9px] font-bold tracking-[0.16em] uppercase", styles[status] ?? styles.archived)}>
+    <span className={cn("inline-flex shrink-0 items-center rounded-full border px-2.5 py-1 font-mono text-[9px] font-medium tracking-[0.16em] uppercase", styles[status] ?? styles.archived)}>
       {status}
     </span>
   );
@@ -42,7 +42,7 @@ export function StatusBadge({ status }: { status: string }) {
 
 export function AdminEmpty({ title, detail }: { title: string; detail: string }) {
   return (
-    <div className="rounded-[var(--radius-card)] border border-dashed border-ink/20 bg-surface px-6 py-14 text-center">
+    <div className="glass-frosted rounded-[var(--radius-card)] px-6 py-14 text-center">
       <h3 className="font-display text-lg font-bold text-ink">{title}</h3>
       <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ink-soft">{detail}</p>
     </div>
@@ -52,10 +52,10 @@ export function AdminEmpty({ title, detail }: { title: string; detail: string })
 export function PageTitle({ eyebrow, title, detail }: { eyebrow: string; title: string; detail?: string }) {
   return (
     <div className="mb-8">
-      <p className="flex items-center gap-3 font-cinzel text-[11px] font-semibold tracking-[0.34em] text-gold uppercase">
+      <p className="flex items-center gap-3 font-mono text-[11px] font-medium tracking-[0.28em] text-gold uppercase">
         <span aria-hidden className="h-px w-8 bg-gradient-to-r from-transparent via-gold/70" /> {eyebrow}
       </p>
-      <h1 className="mt-3 font-display text-3xl font-bold text-ink sm:text-4xl">{title}</h1>
+      <h1 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.015em] text-ink sm:text-4xl">{title}</h1>
       {detail && <p className="mt-2.5 max-w-2xl text-[15px] leading-relaxed text-ink-soft">{detail}</p>}
     </div>
   );
@@ -81,9 +81,9 @@ export function AdminButton({
   type?: "button" | "submit";
 }) {
   const styles: Record<string, string> = {
-    primary: "bg-gradient-to-r from-[#8a5f14] via-gold-bright to-[#8a5f14] text-[#241a05] shadow-gold hover:-translate-y-0.5",
+    primary: "bg-gradient-to-r from-[#8a5f14] via-gold-bright to-[#8a5f14] text-[#241a05] shadow-[0_14px_35px_-12px_rgba(184,134,43,0.6),inset_0_1px_0_rgba(255,255,255,0.5)] hover:-translate-y-0.5",
     dark: "bg-abyss text-ivory hover:-translate-y-0.5",
-    outline: "border border-ink/20 bg-surface text-ink hover:border-gold",
+    outline: "glass-frosted text-ink hover:border-gold/60",
     danger: "bg-crimson text-white hover:-translate-y-0.5",
     ghost: "text-ink-soft hover:text-ink hover:bg-ink/5",
   };
@@ -93,7 +93,7 @@ export function AdminButton({
       onClick={onClick}
       disabled={disabled || loading}
       className={cn(
-        "inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 font-cinzel text-[11px] font-bold tracking-[0.16em] uppercase transition-all duration-300 disabled:pointer-events-none disabled:opacity-55",
+        "inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 font-mono text-[11px] font-medium tracking-[0.14em] uppercase transition-all duration-300 disabled:pointer-events-none disabled:opacity-55",
         styles[variant],
         className,
       )}
@@ -133,7 +133,7 @@ export function ConfirmDialog({
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[90] flex items-center justify-center bg-abyss/70 p-4 backdrop-blur-sm" role="alertdialog" aria-modal="true" aria-label={title}>
-      <div className="w-full max-w-md rounded-3xl border border-line bg-surface p-7 shadow-glass-dark">
+      <div className="glass-frosted w-full max-w-md rounded-[1.6rem] p-7 shadow-glass-dark">
         <div className="flex items-start justify-between gap-4">
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-crimson/10 text-crimson">
             <AlertTriangle className="h-5 w-5" aria-hidden />

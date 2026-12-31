@@ -16,9 +16,13 @@ interface PageHeroProps {
 export function PageHero({ eyebrow, title, description, breadcrumbs, className }: PageHeroProps) {
   return (
     <section className={cn("mesh-dark noise-overlay relative overflow-hidden pt-36 pb-16 text-ivory sm:pt-40 md:pb-20", className)}>
+      <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold-bright/50 to-transparent" />
       <div aria-hidden className="animate-drift pointer-events-none absolute -top-40 right-[-10%] h-[28rem] w-[28rem] rounded-full bg-royal/30 blur-3xl" />
       <div aria-hidden className="pointer-events-none absolute bottom-[-30%] left-[-8%] h-96 w-96 rounded-full bg-crimson/20 blur-3xl" />
       <div aria-hidden className="pointer-events-none absolute top-1/3 left-1/2 h-56 w-[36rem] -translate-x-1/2 rounded-full bg-gold/10 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute top-[12%] right-[14%] hidden lg:block">
+        <div className="liquid-distort-soft animate-blob h-44 w-44 bg-gradient-to-br from-electric/25 via-royal/25 to-gold/20 blur-2xl" />
+      </div>
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 md:px-10">
         {breadcrumbs && (
           <Reveal>
@@ -46,7 +50,7 @@ export function PageHero({ eyebrow, title, description, breadcrumbs, className }
           </p>
         </Reveal>
         <Reveal delay={160}>
-          <h1 className="mt-5 max-w-4xl font-display text-[clamp(2.4rem,6vw,4.2rem)] leading-[1.05] font-bold text-balance">{title}</h1>
+          <h1 className="mt-5 max-w-4xl font-display text-[clamp(2.4rem,6vw,4.2rem)] leading-[1.04] font-extrabold tracking-[-0.02em] text-balance">{title}</h1>
         </Reveal>
         {description && (
           <Reveal delay={240}>
