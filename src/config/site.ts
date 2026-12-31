@@ -42,11 +42,12 @@ export const siteConfig = {
     youtube: null as string | null,
   },
 
-  /** AI assistant is a visual placeholder in Phase 1; wired in Phase 3. */
+  /** Luna AI website assistant (Phase 3). Availability is decided server-side
+   *  by OPENAI_API_KEY + the ai_settings row; the panel degrades honestly. */
   aiAssistant: {
-    enabled: false,
+    enabled: true,
     label: "Luna Assistant",
-    note: "Coming soon — connect with the studio directly below.",
+    note: "Hi, welcome to Managed By Luna. I'm Luna AI. What are you looking to build, improve or automate?",
   },
 } as const;
 

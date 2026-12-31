@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { enquirySchema } from "@/lib/admin/validation";
 import { getPrivilegedSupabaseClient } from "@/lib/supabase/privileged";
+import { notifyOwners } from "@/lib/telegram/notify";
 
 /**
  * Public enquiry submission endpoint.
@@ -160,5 +161,26 @@ export async function POST(req: Request) {
   }
 
   logEnquiryEvent(requestId, "stored", { referencePrefix: "LUNA" });
+
+  // Best-effort Telegram owner notification. The enquiry is already saved;
+  // a Telegram outage must never change this response.
+  try {
+    await notifyOwners(
+      "enquiry",
+      [
+        "New website enquiry",
+        `Reference: LUNA-${String(row.id).slice(0, 8).toUpperCase()}`,
+        `Name: ${data.fullName}`,
+        `Contact: ${data.phone} · ${data.email}`,
+        `Service: ${data.service}`,
+        `Budget: ${data.budgetRange}`,
+        `Preferred: ${data.preferredContact}`,
+        `Message: ${data.description.slice(0, 500)}`,
+      ].join("\n"),
+    );
+  } catch {
+    /* notifyOwners logs delivery attempts itself and never throws */
+  }
+
   return NextResponse.json({ ok: true, reference: `LUNA-${String(row.id).slice(0, 8).toUpperCase()}` });
 }

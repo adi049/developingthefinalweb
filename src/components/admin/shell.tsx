@@ -21,6 +21,7 @@ import {
   X,
   ScrollText,
   Images,
+  Sparkles,
 } from "lucide-react";
 import { Logo } from "@/components/layout/logo";
 import { logoutAction } from "@/lib/admin/actions";
@@ -37,6 +38,7 @@ const NAV = [
   { label: "Blog & Insights", href: "/admin/blog", icon: Newspaper },
   { label: "FAQs", href: "/admin/faqs", icon: HelpCircle },
   { label: "Team", href: "/admin/team", icon: Users },
+  { label: "AI Manager", href: "/admin/ai", icon: Sparkles },
   { label: "Site Settings", href: "/admin/settings", icon: Settings },
   { label: "Activity Logs", href: "/admin/activity", icon: ScrollText },
 ] as const;

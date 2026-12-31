@@ -228,11 +228,111 @@ this sandbox (no browser tooling / system libs)** — see `VISUAL_QA.md`
 for the honest verification log and remaining risks. Live Supabase
 application still pending owner credentials.
 
-## Explicitly NOT in Phase 2 (per brief)
+## Phase 3 — AI Ecosystem + Telegram Control Center + Integration ✅ code complete (live connections pending owner config)
 
-OpenAI / Luna AI chatbot · Telegram bot, notifications or uploads. Clean
-integration points only (`src/services/enquiry.ts`, upload widget provider
-seam documented in `docs/SUPABASE_SETUP.md` §7).
+Built on the preserved Phase 1/2 + Visual Upgrade systems (design, data
+contracts, records untouched). **No production deployment was made**
+(Phase 4). Nothing below claims a live OpenAI/Telegram/Supabase connection
+that was not actually tested.
+
+### Delivered
+
+- **Database (migration `20260101000004_phase3_ai_telegram.sql`):**
+  `chat_sessions`, `chat_messages`, `ai_settings` (seeded singleton),
+  `ai_usage_logs`, `human_handoff_requests`,
+  `telegram_processed_updates`, `telegram_action_confirmations`,
+  `telegram_media_uploads`, `telegram_notification_logs`,
+  `ai_rate_attempts` + atomic `consume_ai_rate_limit` RPC. RLS everywhere;
+  browser roles revoked; service-role only writes; admins read/manage
+  chat/settings/usage/handoffs via `is_admin()`. Existing tables/data
+  untouched (additive migration only).
+- **Luna AI website assistant:** official OpenAI SDK (`openai@5`,
+  Responses API, server-only via `src/lib/ai/config.ts`) + streaming SSE
+  (`/api/ai/chat`), session resume (`/api/ai/session`), human handoff
+  (`/api/ai/handoff`), DB-backed rate limiting (10/min, 120/hr per hashed
+  visitor; optional `RATE_LIMIT_HMAC_SECRET`), max 5 tool calls/request,
+  usage logging on success/failure/rate-limit/disabled. Exact brief
+  welcome message; English + Hinglish-aware; published-content grounding
+  with hard rules against invented prices/results/testimonials/guarantees.
+- **AI tools (18, strict schemas, no raw SQL):** 9 public
+  (`get_agency_information`, `search_services`, `get_service_details`,
+  `search_portfolio`, `get_project_details`, `get_faqs`,
+  `get_public_contact_information`, consent-gated `create_enquiry`,
+  `request_human_handoff`) reading **published** rows only; 9 Telegram-admin
+  (recent enquiries, counts, project/gallery search, drafts, draft
+  creation, confirmation-only publish requests — the model can never
+  publish directly).
+- **Chat UI:** the Visual Sprint glass shell is now real — streaming
+  replies, typing indicator, persistent history (localStorage visitor id),
+  retry, new conversation, quick prompts, human-callback form, mobile
+  layout, honest unavailable state with direct human channels when
+  unconfigured/paused.
+- **AI Manager (`/admin/ai`, protected):** enable/pause, welcome message,
+  approved instructions, integration status (booleans only — keys never
+  rendered), usage/failure monitoring, conversation transcripts by
+  channel, handoff management, and live test responses (same public
+  assistant) — all through RLS-authenticated admin reads/actions.
+- **Telegram control center (`/api/telegram/webhook`):** webhook-secret
+  verification (constant-time), numeric-ID authorization (never
+  usernames), private-chat-only enforcement, `update_id` idempotency
+  claims. Commands `/start /help /status /leads /stats /projects
+  /gallery /drafts /settings` from live DB reads; natural-language owner
+  AI on separate `telegram` sessions with admin tools; confirmation-gated
+  publishing (15-min, single-use, SHA-256-hashed tokens, requester-bound,
+  idempotent execution); media draft workflow (≤20 MB Bot-API limit,
+  format/size validation, private draft storage, metadata/category,
+  Preview/Edit/Publish/Cancel, publish only after Confirm); enquiry +
+  handoff notifications (best-effort — failures never affect submissions;
+  delivery logged).
+- **Config/hosting readiness:** classified `.env.example` (only used vars),
+  `npm run validate:env` (names/status only, never values; exits 1 on
+  missing core), `GET /api/health`, `.nvmrc` (Node 22), `Dockerfile` +
+  `.dockerignore`, full owner docs (`docs/setup|deployment|security|operations|architecture`).
+
+### Verification (actually executed, this environment)
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` | ✅ clean |
+| `npm run typecheck` | ✅ clean |
+| `npm run build` | ✅ success — incl. `/admin/ai` + `/api/ai/chat`, `/api/ai/session`, `/api/ai/handoff`, `/api/telegram/webhook`, `/api/health` |
+| Migrations 0001–0004 + pgTAP suites on local PostgreSQL 16.2 (Supabase stubs) | ✅ **Phases 2+3 re-run: 49 + 19 assertions, 0 failures** (exit 0). Only deviation: `create extension` stripped from local copies |
+| `npm run validate:env` | ✅ unconfigured → lists 3 core missing, exit 1; dummy-set env → core SET, exit 0; no values printed either way |
+| Dev-server smoke (fresh, after restart post-build) | ✅ `/` 200, `/work` 200, `/contact` 200; `/admin/ai` 307 → login (protected); `/api/health` booleans only; `/api/ai/session` honest unavailable; `/api/ai/chat` honest 503; Telegram webhook fail-closed 503 unconfigured; enquiry honeypot 200 / invalid 422 (regression intact) |
+| Secret audit | ✅ no secret **values** in client static chunks (only env-var *names* in admin hint copy); home-HTML `sk-…` matches are SVG filter ids; service-role key referenced only in server chunks/routes |
+| Live Supabase / OpenAI / Telegram | ⚠️ **Not connected — no owner credentials in sandbox; not claimed** |
+| Docker image build | ⚠️ **Not verified** — Docker unavailable in sandbox (Dockerfile written; see `docs/deployment/NODE_HOSTING.md`) |
+| Screenshots | ⚠️ still unavailable in sandbox (see `VISUAL_QA.md`); human visual review of the new chat panel pending via live preview |
+
+### Per-feature status
+
+| Feature | Status |
+| --- | --- |
+| Phase 3 DB migration + RLS (local PostgreSQL execution) | **Implemented and tested (locally)** — live application: *Requires owner configuration* |
+| Executable authorization tests (`rls_tests.sql` 49 + `phase3_rls_tests.sql` 19) | **Implemented and tested (locally)** — live-project run pending owner |
+| Luna AI web chat (streaming, tools, consent enquiry, handoff, history) | **Implemented but not externally connected** — needs `OPENAI_API_KEY` + live Supabase |
+| AI Manager (`/admin/ai`) | **Implemented but not externally connected** — route protection verified; live data pending owner config |
+| Telegram commands + natural-language AI | **Implemented but not externally connected** — needs bot token/secret/allowed IDs + public webhook URL |
+| Telegram confirmations, media drafts, notifications | **Implemented but not externally connected** — live flows *Not yet verified* (no bot available) |
+| Enquiry → Telegram notifications | **Implemented but not externally connected** (best-effort path code-complete) |
+| Env validation script + `/api/health` + `.nvmrc` | **Implemented and tested** |
+| Dockerfile (Node hosting alternative) | **Implemented but not yet verified** (no Docker in sandbox) |
+| Live Supabase project application (0001→0004) | **Requires owner configuration** |
+| Live OpenAI key/model, Telegram bot/webhook | **Requires owner configuration** |
+| Live end-to-end verification (chat answers, bot publish flow, uploads) | **Not yet verified** — run `docs/operations/GO_LIVE_CHECKLIST.md` on production |
+| Production deployment | **Not yet verified** — intentionally deferred to Phase 4 |
+
+Owner next steps: follow `docs/setup/SUPABASE_SETUP.md` (apply 0001→0004,
+create admin), `docs/setup/OPENAI_SETUP.md`, `docs/setup/TELEGRAM_SETUP.md`,
+then work through `docs/operations/GO_LIVE_CHECKLIST.md` and update this
+table with real results.
+
+## Explicitly NOT in Phase 2 (per brief; historical — superseded by Phase 3 above)
+
+OpenAI / Luna AI chatbot · Telegram bot, notifications or uploads were
+Phase 2 non-goals, implemented in Phase 3 (see section above).
+Integration points used then: `src/services/enquiry.ts`, upload widget
+provider seam documented in `docs/SUPABASE_SETUP.md` §7.
 
 ## Known content note
 

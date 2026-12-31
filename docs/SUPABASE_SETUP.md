@@ -1,16 +1,25 @@
-# Supabase Setup — Managed By Luna (Phase 2)
+# Supabase Setup — Managed By Luna (Phase 2 guide; Phases 2-hardening + 3 updates inside)
+
+> **Current guide:** for the complete present-day setup (service-role key,
+> migrations 0001–0004, Phase 3 AI/Telegram tables, tests) use
+> [`docs/setup/SUPABASE_SETUP.md`](setup/SUPABASE_SETUP.md). This file is kept
+> as the original Phase 2 walkthrough, updated where later phases changed
+> the instructions (see the call-outs in §2/§3). Nothing below requires
+> editing source code.
 
 Complete guide to connecting the Supabase backend: database, Auth, Storage,
 the hidden admin control centre, and verification. **No credentials exist in
 this repository** — everything below is performed by the studio owner in the
 Supabase dashboard / CLI. Never commit `.env.local` or any key.
 
-> Status honesty: as of the Phase 2 handoff, the migrations in
-> `supabase/migrations/` have **not been applied to a live project** and the
-> RLS test file has **not been executed**, because no Supabase project or
-> credentials were available in the build environment. The application code
-> is complete and builds cleanly unconfigured (public pages then render empty
-> in production with a loud server log — never silent stale seed data).
+> Status honesty: the migrations in `supabase/migrations/` have been
+> executed and RLS-tested against a **local PostgreSQL 16** with
+> Supabase-compatible stubs (49/49 Phase 2 + 19/19 Phase 3 assertions), but
+> have **not been applied to a live project** from the build environment
+> because no project credentials were available there. The application code
+> builds cleanly unconfigured (public pages then render empty in production
+> with a loud server log — never silent stale seed data). Live-project
+> application and test runs remain owner steps — see `PHASE_STATUS.md`.
 
 ## 1. Create the project
 
@@ -34,9 +43,15 @@ In production (Vercel/your host): set the same three variables
 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) in the deployment dashboard, then
 redeploy. `NEXT_PUBLIC_*` values are baked in at build time.
 
-There is intentionally **no service-role key** anywhere: the anon/publishable
-key is safe in browsers only because RLS (migration 0001) restricts every
-table. Do not add one.
+**Update (hardening + Phase 3):** a **service-role key IS required**, but it
+is server-only: set `SUPABASE_SERVICE_ROLE_KEY` (Project Settings → API →
+service_role key) in `.env.local` / host server env vars. It is read solely
+by `src/lib/supabase/privileged.ts` for server routes (`/api/enquiry`,
+`/api/ai/*`, `/api/telegram/webhook`, AI/Telegram server libraries) and
+never imported by browser code. Migration `0003` removed anonymous INSERT
+access to `inquiries` precisely so this server-only write path is the only
+way in. The admin dashboard still never uses this key — it keeps
+authenticated sessions + RLS. See `docs/setup/SUPABASE_SETUP.md` §1.
 
 ## 3. Apply migrations
 
@@ -44,12 +59,15 @@ Option A — Supabase CLI (recommended):
 
 ```bash
 npx supabase link --project-ref YOUR_REF
-npx supabase db push        # applies 0001 (schema+RLS+buckets) then 0002 (seed)
+npx supabase db push        # applies pending migrations in order: 0001, 0002, 0003, 0004
 ```
 
-Option B — SQL editor: paste `supabase/migrations/20260101000001_phase2_schema.sql`,
-run it, then run `20260101000002_phase2_seed.sql`. Both files are written to
-be re-runnable (idempotent seed via `ON CONFLICT DO NOTHING`).
+Option B — SQL editor: paste and run each file from `supabase/migrations/`
+in filename order: `0001` (schema+RLS+buckets), `0002` (seed), `0003`
+(server-only enquiries), `0004` (Phase 3 AI/Telegram tables + rate-limit
+RPC). The seed is idempotent (`ON CONFLICT DO NOTHING`); `db push` applies
+only pending migrations to existing projects — never reset a database with
+real records.
 
 The seed loads verified Phase 1 content only: 4 departments, 40 services,
 6 portfolio categories, 8 published projects, 4 blog categories, 6 posts,
@@ -152,19 +170,22 @@ delete the `admin_profiles` row (the Auth user then has no admin rights).
 
 ## 10. Running the RLS tests
 
-`supabase/tests/rls_tests.sql` validates RLS enablement, key constraints and
-bucket visibility, and documents the full anon/authenticated/admin matrix.
-It has **not been run** against a live project yet. To verify:
+`supabase/tests/rls_tests.sql` (49 assertions) and
+`supabase/tests/phase3_rls_tests.sql` (19 assertions) validate RLS
+enablement, key constraints and bucket visibility, and document the full
+anon/authenticated/admin matrix. Both suites were **executed locally**
+(PostgreSQL 16 + Supabase-compatible stubs): **49/49 + 19/19 PASS**. They
+have **not** been run against a live project yet — the owner run remains
+the live verification step. To verify:
 
 ```bash
 npx supabase start        # local stack (Docker) — or use a scratch cloud project
-npx supabase db reset     # applies migrations + seed
+npx supabase db reset     # LOCAL/SCRATCH ONLY — applies migrations + seed; never on production data
 npx supabase test db supabase/tests
 ```
 
-Expect the three PASS notices, then extend the harness section with
-role-simulation assertions (toggle `SET LOCAL ROLE` + JWT claims) before
-considering RLS "tested". Record results in `PHASE_STATUS.md`.
+Expect the Phase 2 and Phase 3 suites to pass. Record real results in
+`PHASE_STATUS.md`. Phase 3 tables/RLS details: `docs/setup/SUPABASE_SETUP.md` §4.
 
 ## 11. Deployment checklist
 
