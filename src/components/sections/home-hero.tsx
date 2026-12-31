@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
 import gsap from "gsap";
@@ -10,6 +10,7 @@ import { LiquidButton } from "@/components/glass/liquid-button";
 import { GlassBadge } from "@/components/glass/glass-badge";
 import { FloatingGlassElement } from "@/components/glass/floating-glass";
 import { LiquidCrescent } from "@/components/three/liquid-crescent";
+import { PhaseDisc } from "@/components/lunar/moon-phase";
 import { siteConfig } from "@/config/site";
 import { EASE_LUNA } from "@/lib/utils";
 
@@ -54,6 +55,42 @@ export function HomeHero() {
     return () => ctx.revert();
   }, [reduce]);
 
+  /* Cinematic entrance veil (Lunar Experience): a brief eclipse moment —
+     new moon waxing to crescent — that lifts like a veil. It never blocks
+     interaction (pointer-events-none), is skippable by any click/keypress,
+     shows once per session, and is disabled entirely for reduced motion. */
+  const [veil, setVeil] = useState<"show" | "leaving" | "gone">("gone");
+  useEffect(() => {
+    if (reduce) return;
+    let seen = false;
+    try {
+      seen = window.sessionStorage.getItem("luna-intro-seen") === "1";
+    } catch {
+      seen = false;
+    }
+    if (seen) return;
+    setVeil("show");
+    const dismiss = () => {
+      setVeil((v) => (v === "show" ? "leaving" : v));
+      try {
+        window.sessionStorage.setItem("luna-intro-seen", "1");
+      } catch {
+        /* private mode — veil simply replays next visit */
+      }
+    };
+    const auto = window.setTimeout(dismiss, 1500);
+    const skip = () => dismiss();
+    window.addEventListener("pointerdown", skip, { once: true });
+    window.addEventListener("keydown", skip, { once: true });
+    const done = window.setTimeout(() => setVeil("gone"), 2400);
+    return () => {
+      window.clearTimeout(auto);
+      window.clearTimeout(done);
+      window.removeEventListener("pointerdown", skip);
+      window.removeEventListener("keydown", skip);
+    };
+  }, [reduce]);
+
   const rise = (delay: number) => ({
     initial: reduce ? undefined : { opacity: 0, y: 34 },
     animate: { opacity: 1, y: 0 },
@@ -62,13 +99,26 @@ export function HomeHero() {
 
   return (
     <section ref={sectionRef} className="mesh-dark noise-overlay relative overflow-hidden text-ivory" aria-label="Introduction">
-      {/* Ambient nebulas */}
-      <div aria-hidden className="animate-drift pointer-events-none absolute -top-32 -left-40 h-[30rem] w-[30rem] rounded-full bg-crimson/25 blur-3xl" />
-      <div aria-hidden className="animate-drift pointer-events-none absolute top-1/4 -right-40 h-[34rem] w-[34rem] rounded-full bg-royal/35 blur-3xl [animation-delay:-6s]" />
+      {/* Eclipse entrance veil — pointer-transparent, skippable, once per session */}
+      {veil !== "gone" && (
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center gap-5 bg-gradient-to-b from-lunar-obsidian via-lunar-obsidian/92 to-lunar-obsidian/70 transition-opacity duration-700 ease-out ${
+            veil === "leaving" ? "opacity-0" : "opacity-100"
+          }`}
+        >
+          <PhaseDisc offset={-0.55} size={72} className={veil === "show" ? "animate-pulse" : undefined} />
+          <p className="font-logo text-sm tracking-[0.42em] text-moonstone/90 uppercase">Managed By Luna</p>
+          <p className="font-mono text-[9px] tracking-[0.3em] text-lunar-blue/80 uppercase">Waxing Crescent</p>
+        </div>
+      )}
+      {/* Ambient nebulas — restrained lunar tints (eclipse blue, champagne dust) */}
+      <div aria-hidden className="animate-drift pointer-events-none absolute -top-32 -left-40 h-[30rem] w-[30rem] rounded-full bg-crimson/20 blur-3xl" />
+      <div aria-hidden className="animate-drift pointer-events-none absolute top-1/4 -right-40 h-[34rem] w-[34rem] rounded-full bg-eclipse/45 blur-3xl [animation-delay:-6s]" />
       <div aria-hidden className="pointer-events-none absolute bottom-0 left-1/3 h-72 w-[36rem] rounded-full bg-electric/15 blur-3xl" />
       {/* Water-distorted liquid blob behind the sculpture (decorative only) */}
       <div aria-hidden className="pointer-events-none absolute top-[16%] right-[6%] hidden lg:block">
-        <div className="liquid-distort-soft animate-blob h-[24rem] w-[24rem] bg-gradient-to-br from-royal/35 via-crimson/25 to-gold/25 blur-2xl" />
+        <div className="liquid-distort-soft animate-blob h-[24rem] w-[24rem] bg-gradient-to-br from-eclipse/50 via-lunar-blue/25 to-champagne-dust/25 blur-2xl" />
       </div>
       {/* Starfield */}
       <div aria-hidden className="absolute inset-0">
@@ -81,18 +131,48 @@ export function HomeHero() {
         ))}
       </div>
 
-      {/* 3D glass crescent (desktop) with brand artwork fallback */}
+      {/* Real full Moon (photographic disc) + orbital rings + 3D glass crescent.
+          The photographic Moon is the cinematic anchor; the crystal crescent
+          brand sculpture floats in front of it (desktop WebGL, artwork
+          fallback inside <LiquidCrescent/>). Both parallax together. */}
       <div ref={artRef} className="pointer-events-none absolute inset-y-0 right-0 hidden w-[62%] md:block lg:w-[56%]">
-        <LiquidCrescent />
+        <div aria-hidden className="absolute top-1/2 left-[54%] aspect-square w-[min(92%,44rem)] -translate-x-1/2 -translate-y-1/2">
+          <Image
+            src="/images/lunar/full-moon-disc.webp"
+            alt=""
+            width={1000}
+            height={1000}
+            className="h-full w-full object-contain opacity-95 drop-shadow-[0_0_70px_rgba(213,216,223,0.28)]"
+          />
+          {/* Moonlight sweep crossing the disc */}
+          <div className="absolute inset-y-[6%] left-0 w-2/5 overflow-hidden rounded-full">
+            <div className="lunar-sweep h-full w-full bg-gradient-to-r from-transparent via-white/16 to-transparent mix-blend-screen" />
+          </div>
+          {/* Orbital ring with a slowly travelling satellite point */}
+          <div className="lunar-orbit absolute -inset-[7%] rounded-full border border-moonstone/22">
+            <span className="absolute top-[6%] left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-gold-pale shadow-[0_0_10px_2px_rgba(253,230,138,0.55)]" />
+          </div>
+          <div className="absolute -inset-[16%] -rotate-[17deg] scale-y-[0.38] rounded-full border border-moonstone/14" />
+        </div>
+        <div className="relative z-10 h-full w-full">
+          <LiquidCrescent />
+        </div>
       </div>
-      {/* Mobile / tablet artwork wash — deliberately rich without WebGL:
-          brand artwork under a colour wash, an animated liquid blob and
-          floating glass, all CSS/transform-only. */}
+      {/* Mobile / tablet lunar wash — deliberately rich without WebGL:
+          the photographic Moon disc upper-right under restrained washes,
+          an animated liquid blob and floating glass (CSS/transform-only). */}
       <div aria-hidden className="pointer-events-none absolute inset-0 md:hidden">
-        <Image src={siteConfig.crescentArtwork} alt="" width={900} height={1350} priority className="h-full w-full object-cover opacity-45 [mask-image:linear-gradient(180deg,#000_35%,transparent_88%)]" />
-        <div className="absolute inset-0 bg-gradient-to-br from-electric/25 via-transparent to-crimson/20" />
-        <div className="animate-blob absolute top-[10%] right-[-18%] h-64 w-64 rounded-full bg-gradient-to-br from-royal/50 via-crimson/35 to-gold/30 blur-2xl" />
-        <div className="animate-drift absolute bottom-[16%] left-[-22%] h-56 w-56 rounded-full bg-electric/25 blur-3xl" />
+        <Image
+          src="/images/lunar/full-moon-disc.webp"
+          alt=""
+          width={800}
+          height={800}
+          priority
+          className="absolute -top-[8%] right-[-26%] aspect-square w-[24rem] object-contain opacity-70 drop-shadow-[0_0_50px_rgba(213,216,223,0.25)] [mask-image:linear-gradient(180deg,#000_55%,transparent_92%)]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-electric/20 via-transparent to-crimson/16" />
+        <div className="animate-blob absolute top-[16%] right-[-18%] h-64 w-64 rounded-full bg-gradient-to-br from-eclipse/55 via-lunar-blue/30 to-champagne-dust/30 blur-2xl" />
+        <div className="animate-drift absolute bottom-[16%] left-[-22%] h-56 w-56 rounded-full bg-electric/20 blur-3xl" />
       </div>
       <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-abyss/75 via-abyss/30 to-transparent" />
       <div aria-hidden className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-abyss to-transparent" />
@@ -113,12 +193,12 @@ export function HomeHero() {
         </motion.p>
 
         <motion.h1 {...rise(0.22)} className="mt-7 max-w-3xl font-display text-[clamp(2.7rem,7.2vw,5.4rem)] leading-[1.02] font-extrabold tracking-[-0.02em] text-balance">
-          Digital presence. Intelligent systems.{" "}
-          <span className="text-iridescent-gradient">Creative growth.</span>
+          Where Vision Meets the{" "}
+          <span className="text-lunar-gradient">Digital Universe.</span>
         </motion.h1>
 
         <motion.p {...rise(0.36)} className="mt-6 max-w-xl text-base leading-relaxed text-ivory/75 sm:text-lg">
-          We bring technology, intelligent automation, creative execution and digital strategy together to help ambitious businesses build what comes next.
+          From intelligent technology and custom digital experiences to creative storytelling and measurable growth, Managed By Luna brings every digital capability together.
         </motion.p>
 
         <motion.div {...rise(0.5)} className="mt-10 flex flex-wrap items-center gap-3.5">

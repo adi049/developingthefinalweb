@@ -2,6 +2,19 @@
 
 _Last updated: 2026-12-31 · Branch: `arena/e4a04a89-developingthefinalweb`_
 
+## Lunar Experience addendum (2026-12-31)
+
+Verified without screenshots (same sandbox browser limitation): production
+build clean; rendered-HTML smokes confirm the new hero headline/supporting
+copy, Moon disc imagery, per-department lunar `PageHero` art, department
+feature images with honest captions (generated artwork labelled
+“Illustrative artwork”), 74-capability catalogue routes, sitemap at 109
+URLs, and 105 internal links with 0 broken. The eclipse entrance, scroll
+phase indicator and reduced-motion paths are code-verified (session memory,
+`prefers-reduced-motion` gates, xl-only indicator); they still need a real
+device pass at 320–1920px by the owner. **No visual screenshot verification
+is claimed for the Lunar sprint either.**
+
 ## Tooling note (honest)
 
 Screenshot capture was **attempted and is unavailable in this sandbox**:

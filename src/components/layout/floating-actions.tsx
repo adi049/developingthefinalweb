@@ -294,8 +294,8 @@ export function FloatingActions({ settings = DEFAULT_SETTINGS }: { settings?: Si
       label: "Chat on WhatsApp",
       href: settings.whatsapp,
       external: true,
-      icon: <WhatsAppIcon className="h-5 w-5 text-[#4ce080]" />,
-      hover: "hover:border-[#25d366]/60",
+      icon: <WhatsAppIcon className="h-6 w-6 text-[#4ce080]" />,
+      hover: "hover:border-[#25d366]/60 shadow-[0_0_22px_rgba(37,211,102,0.35)]",
     },
     {
       id: "call",
@@ -563,12 +563,12 @@ export function FloatingActions({ settings = DEFAULT_SETTINGS }: { settings?: Si
         </GlassTooltip>
       ))}
 
-      <GlassTooltip label="Luna Assistant" side="left">
+      <GlassTooltip label="Talk to our AI Assistant — Luna AI (press to chat)" side="left">
         <button
           type="button"
           onClick={() => setAiOpen((v) => !v)}
           aria-expanded={aiOpen}
-          aria-label={aiOpen ? "Close Luna Assistant" : "Open Luna Assistant"}
+          aria-label={aiOpen ? "Close Luna AI assistant" : "Luna AI — talk to our AI assistant"}
           className={cn(
             "group relative flex h-13 w-13 items-center justify-center rounded-full shadow-glass-dark transition-all duration-300 hover:-translate-y-0.5 sm:h-14 sm:w-14",
             aiOpen

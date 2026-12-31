@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Reveal } from "@/components/motion/reveal";
+import { MoonPhaseMark, type MoonPhase } from "@/components/lunar/moon-phase";
 
 interface SectionHeadingProps {
   eyebrow: string;
@@ -9,13 +10,20 @@ interface SectionHeadingProps {
   align?: "left" | "center";
   dark?: boolean;
   className?: string;
+  /** Lunar phase storytelling marker rendered above the eyebrow (Part 5). */
+  phase?: MoonPhase;
 }
 
 /** Consistent editorial heading: Cinzel eyebrow + display title + fluid rule. */
-export function SectionHeading({ eyebrow, title, description, align = "left", dark = false, className }: SectionHeadingProps) {
+export function SectionHeading({ eyebrow, title, description, align = "left", dark = false, className, phase }: SectionHeadingProps) {
   const centered = align === "center";
   return (
     <div className={cn("max-w-3xl", centered && "mx-auto text-center", className)}>
+      {phase && (
+        <Reveal>
+          <MoonPhaseMark phase={phase} tone={dark ? "light" : "dark"} className={cn("mb-4", centered && "justify-center")} />
+        </Reveal>
+      )}
       <Reveal>
         <p
           className={cn(

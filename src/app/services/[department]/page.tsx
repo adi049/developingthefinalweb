@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { PageHero } from "@/components/sections/page-hero";
+import { DEPT_LUNAR_IMAGES, DEPT_FEATURE_IMAGES } from "@/lib/lunar";
+import Image from "next/image";
 import { Reveal } from "@/components/motion/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { CtaBand } from "@/components/sections/cta-band";
@@ -72,6 +74,7 @@ export default async function DepartmentPage({ params }: Params) {
     <>
       <PageHero
         accent={dept.accent}
+        image={DEPT_LUNAR_IMAGES[dept.slug]}
         eyebrow={`${dept.index} — ${dept.name}`}
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Services", href: "/services" }, { label: dept.name.replace("LUNA ", "Luna ") }]}
         title={
@@ -81,6 +84,29 @@ export default async function DepartmentPage({ params }: Params) {
         }
         description={dept.description}
       />
+
+      {DEPT_FEATURE_IMAGES[dept.slug] && (
+        <section className="mesh-light px-4 pt-14 sm:px-6 md:px-10 md:pt-20" aria-label={`${dept.name} in practice`}>
+          <div className="mx-auto max-w-7xl">
+            <Reveal>
+              <figure className="overflow-hidden rounded-[1.5rem] shadow-lift ring-1 ring-line-light/70">
+                <div className={cn("relative w-full", DEPT_FEATURE_IMAGES[dept.slug].portrait ? "aspect-[4/3] sm:aspect-[16/8]" : "aspect-[16/10] sm:aspect-[16/7]")}>
+                  <Image
+                    src={DEPT_FEATURE_IMAGES[dept.slug].src}
+                    alt={DEPT_FEATURE_IMAGES[dept.slug].alt}
+                    fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1280px) 90vw, 1280px"
+                    className="object-cover object-center"
+                  />
+                </div>
+                <figcaption className="border-t border-line-light bg-abyss-2 px-6 py-4 text-sm leading-relaxed text-ivory/75">
+                  {DEPT_FEATURE_IMAGES[dept.slug].caption}
+                </figcaption>
+              </figure>
+            </Reveal>
+          </div>
+        </section>
+      )}
 
       <section className="mesh-light px-4 py-20 sm:px-6 md:px-10 md:py-24" aria-label={`${dept.name} capabilities`}>
         <div className="mx-auto max-w-7xl">

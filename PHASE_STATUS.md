@@ -2,6 +2,59 @@
 
 _Last updated: 2026-12-31 · Branch: `arena/e4a04a89-developingthefinalweb`_
 
+## Lunar Experience — COMPLETE (code + local verification) ✅
+
+Refinement sprint: the premium, real-Moon-inspired transformation of the
+existing app. Architecture, Supabase, admin, Luna AI and Telegram unchanged.
+
+### Delivered
+
+- **Colour system:** exact Lunar tokens in `src/app/globals.css` — Obsidian
+  `#080B12`, Charcoal `#101522`, Crater `#303746`, Moonstone `#D5D8DF`, Lunar
+  White `#ECEEF2`, Ivory `#F4F1E9`, Lunar Blue `#879BB9`, Eclipse `#455D81`,
+  Champagne `#B89B72`, Pale Silver `#AEB7C6`; controlled crimson/violet/gold
+  accents retained. New utilities: `.lunar-contour`, `.lunar-ring`,
+  `.lunar-sweep`, `.text-lunar-gradient`, `.lunar-orbit`.
+- **Phase system:** `src/components/lunar/moon-phase.tsx` (server-safe marks) +
+  `moon-phase-indicator.tsx` (client, xl screens, reduced-motion gated,
+  scroll-linked waxing→waning disc). `SectionHeading` gained a `phase` prop;
+  homepage sections carry New→Full→Waning markers.
+- **Hero:** “Where Vision Meets the Digital Universe.” with brief supporting
+  copy; skippable eclipse-veil entrance (session-remembered, reduced-motion
+  off); photographic Moon disc + moonlight sweep + orbital rings layered with
+  the existing 3D liquid-glass crescent (GSAP parallax). `PageHero` gained a
+  circular lunar composition, wired per department with distinct imagery.
+- **Imagery (see `ASSET_CREDITS.md`):** genuine Moon photographs (Unsplash
+  License) alpha-cut to transparent discs; procedural crater texture;
+  department feature images — Digital/Automate custom generated artwork
+  (captioned “Illustrative artwork”), Creative/Growth Unsplash photographs.
+  No rights-managed stock, no Unsplash+, no mockup-site PSDs.
+- **Catalogue:** 68 → **74 capabilities** (Digital 21, Automate 14, Creative
+  21, Growth 18). Migrated legacy website types (Luxury/Classic/Aesthetic/
+  Portfolio/Creative) + Boosted Posts; enriched Social Media Management
+  (sample rhythm presented as tailored sample, never a guarantee; workflow)
+  and Meta Ads. Migration `0007_lunar_catalogue.sql`.
+- **Portfolio verification:** all 8 destinations fetched live. URVI corrected
+  to makeup artistry & academy; NEW RPL treated as diagnostics website;
+  both 24Seven entries point at the one verified live destination with
+  honest, non-duplicated framing.
+- **Chrome polish:** department `PageHero` lunar art; floating WhatsApp
+  (official icon, green glow), Call, and Luna AI (“Talk to our AI Assistant”
+  tooltip/label, highlighted, orbital animation) verified in code.
+
+### Verification (2026-12-31)
+
+- `npm run lint`, `npm run typecheck`, `npm run build` — clean.
+- Local PostgreSQL: migrations 0001–0007 applied; pgTAP **98/98** (49 + 19 + 30).
+- Production smoke: `/` 200 with new headline/copy/Moon disc; dynamic routes
+  404 without Supabase **by design** (fail-visible, Phase 4 rule).
+- Dev smoke (local fallback data): home, 4 departments, `luxury-websites`,
+  `boosted-posts`, services, work, gallery, about, contact all 200; digital
+  and growth feature + lunar images present; sitemap **109** URLs.
+- Internal links: **105 unique paths checked, 0 broken.**
+- Screenshots: still unavailable in sandbox (no browser binaries) — owner
+  device pass required. See `VISUAL_QA.md`.
+
 ## Phase 1 — COMPLETE ✅
 
 Public website frontend: foundation, design system, complete content, all

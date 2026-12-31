@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Check, Compass, FileCheck2, Rocket, ShieldCheck, Swords } from "lucide-react";
 import { PageHero } from "@/components/sections/page-hero";
+import { DEPT_LUNAR_IMAGES } from "@/lib/lunar";
 import { Reveal } from "@/components/motion/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Button } from "@/components/ui/button";
@@ -65,6 +66,7 @@ export default async function CapabilityPage({ params }: Params) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <PageHero
         accent={department.accent}
+        image={DEPT_LUNAR_IMAGES[department.slug]}
         eyebrow={`${department.name} — ${department.title}`}
         breadcrumbs={[
           { label: "Home", href: "/" },

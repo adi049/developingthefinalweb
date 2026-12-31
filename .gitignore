@@ -27,3 +27,4 @@ npm-debug.log*
 
 # typescript incremental
 *.tsbuildinfo
+image-search/

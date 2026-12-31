@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = buildMetadata({
   title: "Services — Digital, AI Automation, Creative & Growth",
   description:
-    "Explore 68 services across four Luna departments: Luna Digital, Luna Automate, Luna Creative and Luna Growth. Websites, AI, content, SEO and ads — one studio.",
+    "Explore 74 services across four Luna departments: Luna Digital, Luna Automate, Luna Creative and Luna Growth. Websites, AI, content, SEO and ads — one studio.",
   path: "/services",
 });
 

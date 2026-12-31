@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";
@@ -12,6 +13,8 @@ interface PageHeroProps {
   className?: string;
   /** Department accent — tints the ambient environment (Digital=electric, Automate=violet, Creative=crimson, Growth=gold). */
   accent?: "gold" | "crimson" | "violet" | "electric";
+  /** Optional lunar photograph composition shown right (department identity, Part 9/10). */
+  image?: { src: string; alt: string };
 }
 
 const ACCENT_ENV: Record<NonNullable<PageHeroProps["accent"]>, { primary: string; secondary: string; blob: string }> = {
@@ -22,7 +25,7 @@ const ACCENT_ENV: Record<NonNullable<PageHeroProps["accent"]>, { primary: string
 };
 
 /** Dark cinematic header band for inner pages — carries the abyss/gold identity, optionally tinted per department. */
-export function PageHero({ eyebrow, title, description, breadcrumbs, className, accent }: PageHeroProps) {
+export function PageHero({ eyebrow, title, description, breadcrumbs, className, accent, image }: PageHeroProps) {
   const env = accent ? ACCENT_ENV[accent] : null;
   return (
     <section className={cn("mesh-dark noise-overlay relative overflow-hidden pt-36 pb-16 text-ivory sm:pt-40 md:pb-20", className)}>
@@ -33,6 +36,19 @@ export function PageHero({ eyebrow, title, description, breadcrumbs, className, 
       <div aria-hidden className="pointer-events-none absolute top-[12%] right-[14%] hidden lg:block">
         <div className={cn("liquid-distort-soft animate-blob h-44 w-44 blur-2xl bg-gradient-to-br", env ? env.blob : "from-electric/25 via-royal/25 to-gold/20")} />
       </div>
+      {image && (
+        <div className="pointer-events-none absolute top-1/2 right-[3%] hidden -translate-y-1/2 [mask-image:linear-gradient(90deg,transparent,#000_16%)] md:block xl:right-[6%]">
+          <div className="lunar-ring relative aspect-square w-44 overflow-hidden rounded-full lg:w-60 xl:w-72">
+            <Image src={image.src} alt={image.alt} width={640} height={640} className="h-full w-full object-cover" />
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-tr from-lunar-obsidian/45 via-transparent to-white/10" />
+            <div aria-hidden className="absolute inset-0 rounded-full shadow-[inset_0_0_42px_rgba(8,11,18,0.55)]" />
+          </div>
+          <div aria-hidden className="lunar-orbit absolute -inset-4 rounded-full border border-moonstone/20">
+            <span className="absolute top-[5%] left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-gold-pale shadow-[0_0_8px_2px_rgba(253,230,138,0.5)]" />
+          </div>
+          <div aria-hidden className="absolute -inset-9 -rotate-[16deg] scale-y-[0.4] rounded-full border border-moonstone/12" />
+        </div>
+      )}
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 md:px-10">
         {breadcrumbs && (
           <Reveal>

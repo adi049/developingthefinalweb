@@ -1,5 +1,15 @@
 # Final Handover — Managed By Luna
 
+> **Lunar Experience addendum (2026-12-31):** colour system retuned to the exact
+> Lunar tokens; phase-marker system + scroll-linked Moon indicator; photographic
+> Moon hero composition with skippable eclipse entrance; per-department lunar art
+> and feature imagery (see `ASSET_CREDITS.md`); catalogue 68 -> 74 capabilities via
+> migration `0007_lunar_catalogue.sql`; all 8 portfolio destinations re-verified
+> live. Lint/typecheck/build clean, pgTAP 98/98, sitemap 109 URLs, 105 internal
+> links 0 broken. Still unconnected pending owner credentials: live Supabase,
+> OpenAI, Telegram bot, Vercel deployment, and owner visual QA on real devices.
+> Detail: `PHASE_STATUS.md` -> Lunar Experience.
+
 Everything you need to run, connect, and launch this platform — in order,
 beginners included. Work through the sections top to bottom; each names
 exactly where to click/type and what “done” looks like. No step requires

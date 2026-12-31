@@ -26,9 +26,9 @@ export const PROJECTS: Project[] = [
     title: "URVI",
     categorySlug: "websites",
     categoryLabel: "Live Website",
-    industry: "Creative Studio",
+    industry: "Makeup Artistry & Academy",
     description:
-      "A live website created for URVI — a visually-led digital presence designed to present work with the same care it asks of its audience.",
+      "A live website for URVI — the online home of a bridal makeup artistry studio and professional academy, presenting looks, training and appointments with editorial care.",
     scope: ["Web design", "Responsive development", "Visual identity alignment"],
     cover: { src: "/images/luna-crescent.jpg", alt: "Managed By Luna crescent brand artwork in deep cosmic tones" },
     externalUrl: "https://adi049.github.io/urvi/",
@@ -56,7 +56,7 @@ export const PROJECTS: Project[] = [
     categoryLabel: "Education / Management Platform",
     industry: "Education",
     description:
-      "A management platform experience for 24Seven Library — structured around members, operations and the everyday administration of a study library.",
+      "The digital platform experience behind 24Seven Library's online presence — branch plans, membership enquiries and day-to-day member information presented through one live destination.",
     scope: ["Platform interface", "Management workflows", "Responsive web app"],
     cover: { src: "/images/luna-crescent.jpg", alt: "Managed By Luna crescent brand artwork in deep cosmic tones" },
     externalUrl: "https://24sevenlibrary.in/",

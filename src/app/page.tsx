@@ -17,6 +17,8 @@ import {
   UtensilsCrossed,
 } from "lucide-react";
 import { HomeHero } from "@/components/sections/home-hero";
+import { MoonPhaseIndicator } from "@/components/lunar/moon-phase-indicator";
+import { MoonPhaseMark } from "@/components/lunar/moon-phase";
 import { Marquee } from "@/components/motion/marquee";
 import { Reveal } from "@/components/motion/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -100,6 +102,7 @@ export default async function HomePage() {
     <>
       {/* SECTION 1 — HERO */}
       <HomeHero />
+      <MoonPhaseIndicator />
 
       {/* SECTION 2 — CAPABILITIES MARQUEE */}
       <div className="mesh-dark relative overflow-hidden border-y border-line-light py-6" aria-label="Our capabilities: Digital Development, AI and Automation, Creative, Growth">
@@ -113,7 +116,7 @@ export default async function HomePage() {
       <section id="what-we-do" className="mesh-light scroll-mt-24 px-4 py-20 sm:px-6 md:px-10 md:py-28" aria-labelledby="what-we-do-heading">
         <div className="mx-auto max-w-7xl">
           <SectionHeading
-            eyebrow="What We Do"
+            eyebrow="What We Do" phase="first-quarter"
             title={
               <>
                 Four departments. <span className="text-gold-gradient">One creative system.</span>
@@ -186,7 +189,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <SectionHeading
-              eyebrow="Selected Work"
+              eyebrow="Selected Work" phase="waxing-gibbous"
               title={
                 <>
                   Work we’re <span className="text-gold-gradient">proud to point to.</span>
@@ -217,7 +220,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-6xl">
           <SectionHeading
             align="center"
-            eyebrow="Our Process"
+            eyebrow="Our Process" phase="waning-gibbous"
             title={
               <>
                 From first conversation <span className="text-gold-gradient">to ongoing support.</span>
@@ -240,7 +243,7 @@ export default async function HomePage() {
       <section id="industries-preview" className="scroll-mt-24 border-y border-line bg-surface px-4 py-20 sm:px-6 md:px-10 md:py-28" aria-labelledby="industries-heading">
         <div className="mx-auto max-w-7xl">
           <SectionHeading
-            eyebrow="Industries"
+            eyebrow="Industries" phase="waxing-crescent"
             title={
               <>
                 Built for businesses <span className="text-gold-gradient">like yours.</span>
@@ -324,7 +327,7 @@ export default async function HomePage() {
           <div className="lg:col-span-7">
             <SectionHeading
               dark
-              eyebrow="Why Luna"
+              eyebrow="Why Luna" phase="full"
               title={
                 <>
                   Advantages you can <span className="text-champagne-gradient">actually feel.</span>
@@ -352,6 +355,7 @@ export default async function HomePage() {
       {/* SECTION 8 — OUR TEAM */}
       <section id="team-preview" className="scroll-mt-24 px-4 py-20 sm:px-6 md:px-10 md:py-28" aria-labelledby="team-heading">
         <div className="mx-auto max-w-7xl">
+          <MoonPhaseMark phase="last-quarter" className="mb-6" />
           <TeamSection members={TEAM} />
         </div>
       </section>
@@ -361,7 +365,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-4xl">
           <SectionHeading
             align="center"
-            eyebrow="Questions"
+            eyebrow="Questions" phase="waning-crescent"
             title={
               <>
                 Everything you’d <span className="text-gold-gradient">ask us first.</span>

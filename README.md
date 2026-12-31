@@ -50,8 +50,8 @@ Supabase renders empty content by design — never silent stale data.
 
 - `/` — Home (liquid-glass hero with lazy Three.js crescent, departments, selected work, process, industries, why Luna, team, FAQ, CTA)
 - `/about` — studio story, beliefs, capabilities, team, approach
-- `/services` — catalogue of 4 departments / 68 services
-- `/services/[department]`, `/services/[department]/[capability]` — department + 68 service pages
+- `/services` — catalogue of 4 departments / 74 services (Lunar Experience)
+- `/services/[department]`, `/services/[department]/[capability]` — department + 74 service pages
 - `/work` + `/work/[slug]` — portfolio (filters/search) + case studies (verified live projects)
 - `/industries` + `/industries/[slug]` — six industry guides
 - `/process` — interactive project journey
@@ -105,8 +105,8 @@ src/
     ai/           config (env + ai_settings), tools (strict schemas), assistant (Responses loop)
     telegram/     config, client (Bot API), notify, confirmations, media, ai, commands
     security/     DB-backed rate-limit helpers (hashed identifiers)
-supabase/         Migrations 0001–0006 (schema/RLS/buckets, seed, server-only enquiries, Phase 3 AI/Telegram,
-                  final catalogue 0005, Phase 4 hardening 0006 — Telegram leases + global AI budget)
+supabase/         Migrations 0001–0007 (schema/RLS/buckets, seed, server-only enquiries, Phase 3 AI/Telegram,
+                  final catalogue 0005, Phase 4 hardening 0006, Lunar catalogue 0007)
                   + executable pgTAP suites (49 + 19 + 30 assertions; locally verified, live run pending owner)
 scripts/          validate-env.mjs — env presence checker (never prints values)
 docs/             setup/ · deployment/ · security/ · operations/ · architecture/ + design/inspection records
