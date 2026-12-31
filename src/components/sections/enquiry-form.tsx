@@ -4,12 +4,13 @@ import { useState, type FormEvent } from "react";
 import { AlertCircle, CheckCircle2, Loader2, Mail, Phone, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/layout/whatsapp-icon";
-import { DEPARTMENTS } from "@/data/services";
+import { DEPARTMENTS as LOCAL_DEPARTMENTS } from "@/data/services";
+import type { Department } from "@/lib/types";
 import { BUDGET_RANGES, enquiryService, type EnquiryPayload } from "@/services/enquiry";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 
-type FormState = Omit<EnquiryPayload, "consent"> & { consent: boolean };
+type FormState = Omit<EnquiryPayload, "consent"> & { consent: boolean; website: string };
 type Errors = Partial<Record<keyof FormState, string>>;
 
 const INITIAL: FormState = {
@@ -22,6 +23,7 @@ const INITIAL: FormState = {
   description: "",
   preferredContact: "whatsapp",
   consent: false,
+  website: "",
 };
 
 function validate(values: FormState): Errors {
@@ -57,19 +59,25 @@ function FieldError({ id, message }: { id: string; message?: string }) {
  * honestly reports "not connected yet" and offers direct channels; it never
  * claims an enquiry was saved.
  */
-const VALID_SERVICES = new Set<string>([
-  ...DEPARTMENTS.map((d) => d.title),
-  ...DEPARTMENTS.flatMap((d) => d.capabilities.map((c) => c.title)),
-  "Not sure yet",
-]);
-
-export function EnquiryForm({ initialService = "" }: { initialService?: string }) {
+export function EnquiryForm({
+  initialService = "",
+  departments,
+}: {
+  initialService?: string;
+  departments?: Department[];
+}) {
+  const deptList = departments && departments.length > 0 ? departments : LOCAL_DEPARTMENTS;
+  const validServices = new Set<string>([
+    ...deptList.map((d) => d.title),
+    ...deptList.flatMap((d) => d.capabilities.map((c) => c.title)),
+    "Not sure yet",
+  ]);
   const [values, setValues] = useState<FormState>({
     ...INITIAL,
-    service: VALID_SERVICES.has(initialService) ? initialService : "",
+    service: validServices.has(initialService) ? initialService : "",
   });
   const [errors, setErrors] = useState<Errors>({});
-  const [status, setStatus] = useState<"idle" | "sending" | "not-connected">("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | "not-connected" | "stored" | "error">("idle");
   const [resultMessage, setResultMessage] = useState("");
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => {
@@ -88,9 +96,16 @@ export function EnquiryForm({ initialService = "" }: { initialService?: string }
     }
     setStatus("sending");
     const result = await enquiryService.submit(values);
-    if (result.status === "not-connected") {
+    if (result.status === "stored") {
+      setResultMessage(result.reference);
+      setStatus("stored");
+      setValues({ ...INITIAL, service: values.service });
+    } else if (result.status === "not-connected") {
       setResultMessage(result.message);
       setStatus("not-connected");
+    } else {
+      setResultMessage(result.message);
+      setStatus("error");
     }
   }
 
@@ -101,7 +116,23 @@ export function EnquiryForm({ initialService = "" }: { initialService?: string }
   ];
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-6" aria-describedby="form-note">
+    <form onSubmit={onSubmit} noValidate className="relative grid gap-6" aria-describedby="form-note">
+
+      {/* Honeypot — invisible to humans, traps spam bots. */}
+      <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden" >
+        <label>
+          Your website
+          <input
+            type="text"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            value={values.website}
+            onChange={(e) => set("website", e.target.value)}
+          />
+        </label>
+      </div>
+
       <p id="form-note" className="text-sm text-ink-faint">
         Fields marked * are required. We only use your details to respond to this enquiry.
       </p>
@@ -193,7 +224,7 @@ export function EnquiryForm({ initialService = "" }: { initialService?: string }
             <option value="" disabled>
               Select a service…
             </option>
-            {DEPARTMENTS.map((dept) => (
+            {deptList.map((dept) => (
               <optgroup key={dept.slug} label={dept.name}>
                 <option value={dept.title}>{`Everything in ${dept.name}`}</option>
                 {dept.capabilities.map((c) => (
@@ -294,6 +325,29 @@ export function EnquiryForm({ initialService = "" }: { initialService?: string }
         </label>
         <FieldError id="error-consent" message={errors.consent} />
       </div>
+
+      {status === "stored" && (
+        <div role="status" className="rounded-2xl border border-gold/40 bg-gold/10 p-5">
+          <p className="flex items-start gap-3 text-[15px] leading-relaxed text-ink">
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-gold" aria-hidden />
+            <span>
+              <strong className="font-display tracking-wide">Enquiry received — thank you.</strong>
+              <br />
+              Reference <span className="font-mono font-semibold">{resultMessage}</span>. We’ll respond via your preferred
+              contact method. Need us sooner? WhatsApp or call {siteConfig.contact.phoneDisplay}.
+            </span>
+          </p>
+        </div>
+      )}
+
+      {status === "error" && (
+        <div role="alert" className="rounded-2xl border border-crimson/30 bg-crimson/5 p-5">
+          <p className="flex items-start gap-3 text-[15px] leading-relaxed text-ink">
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-crimson" aria-hidden />
+            <span>{resultMessage}</span>
+          </p>
+        </div>
+      )}
 
       {status === "not-connected" && (
         <div role="status" className="rounded-2xl border border-gold/40 bg-gold/10 p-5">

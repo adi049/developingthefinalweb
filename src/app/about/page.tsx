@@ -9,8 +9,7 @@ import { TeamSection } from "@/components/sections/team-section";
 import { CtaBand } from "@/components/sections/cta-band";
 import { buildMetadata } from "@/lib/seo";
 import { siteConfig } from "@/config/site";
-import { TEAM } from "@/data/team";
-import { DEPARTMENTS } from "@/data/services";
+import { departments, staticContent } from "@/lib/repositories";
 
 export const metadata: Metadata = buildMetadata({
   title: "About the Studio",
@@ -35,7 +34,10 @@ const APPROACH = [
   { step: "Launch & support", detail: "Deliberate go-live, then maintenance, care and clear monthly reporting." },
 ];
 
-export default function AboutPage() {
+export const revalidate = 60;
+
+export default async function AboutPage() {
+  const [TEAM, DEPARTMENTS] = await Promise.all([staticContent.team(), departments.list()]);
   return (
     <>
       <PageHero

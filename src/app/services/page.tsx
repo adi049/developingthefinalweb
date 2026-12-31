@@ -5,7 +5,7 @@ import { PageHero } from "@/components/sections/page-hero";
 import { Reveal } from "@/components/motion/reveal";
 import { CtaBand } from "@/components/sections/cta-band";
 import { buildMetadata } from "@/lib/seo";
-import { DEPARTMENTS } from "@/data/services";
+import { departments } from "@/lib/repositories";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = buildMetadata({
@@ -15,7 +15,7 @@ export const metadata: Metadata = buildMetadata({
   path: "/services",
 });
 
-const ICONS = { "luna-digital": Code2, "luna-automate": Bot, "luna-creative": Clapperboard, "luna-growth": TrendingUp } as const;
+const ICONS: Record<string, typeof Code2> = { "luna-digital": Code2, "luna-automate": Bot, "luna-creative": Clapperboard, "luna-growth": TrendingUp };
 
 const ACCENT_CHIP: Record<string, string> = {
   gold: "bg-gold/15 text-[#7c5410]",
@@ -24,7 +24,10 @@ const ACCENT_CHIP: Record<string, string> = {
   electric: "bg-electric/12 text-electric",
 };
 
-export default function ServicesPage() {
+export const revalidate = 60;
+
+export default async function ServicesPage() {
+  const DEPARTMENTS = await departments.list();
   return (
     <>
       <PageHero

@@ -5,7 +5,8 @@ import { PageHero } from "@/components/sections/page-hero";
 import { Reveal } from "@/components/motion/reveal";
 import { CtaBand } from "@/components/sections/cta-band";
 import { buildMetadata } from "@/lib/seo";
-import { POSTS, readingTimeMinutes } from "@/data/posts";
+import { readingTimeMinutes } from "@/lib/reading-time";
+import { posts as postsRepo } from "@/lib/repositories";
 import { PostFilter } from "@/components/sections/post-filter";
 import { formatDate } from "@/lib/utils";
 
@@ -16,8 +17,11 @@ export const metadata: Metadata = buildMetadata({
   path: "/insights",
 });
 
-export default function InsightsPage() {
-  const [featured] = POSTS;
+export const revalidate = 60;
+
+export default async function InsightsPage() {
+  const [POSTS, CATEGORIES] = await Promise.all([postsRepo.list(), postsRepo.categories()]);
+  const featured = POSTS.find((p) => p.featured) ?? POSTS[0];
 
   return (
     <>
@@ -34,6 +38,7 @@ export default function InsightsPage() {
 
       <section className="mesh-light px-4 py-20 sm:px-6 md:px-10 md:py-24" aria-label="Featured article">
         <div className="mx-auto max-w-7xl">
+          {featured && (
           <Reveal>
             <article className="group grid overflow-hidden rounded-[1.5rem] border border-line bg-surface shadow-lift lg:grid-cols-2">
               <div className="mesh-dark noise-overlay relative min-h-64 overflow-hidden p-8 text-ivory sm:p-10">
@@ -76,9 +81,10 @@ export default function InsightsPage() {
               </div>
             </article>
           </Reveal>
+          )}
 
           <div className="mt-14 md:mt-16">
-            <PostFilter posts={POSTS} />
+            <PostFilter posts={POSTS} categories={CATEGORIES} />
           </div>
         </div>
       </section>

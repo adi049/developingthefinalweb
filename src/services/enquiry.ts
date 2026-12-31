@@ -1,13 +1,13 @@
 /**
- * Enquiry submission service — Phase 1 contract (brief §13).
+ * Enquiry submission service — Phase 2 implementation (brief §9).
  *
- * Phase 1 intentionally does NOT connect a production database and must not
- * pretend enquiries were saved. The local implementation therefore reports
- * `status: "not-connected"` after validation, and the UI directs visitors to
- * verified direct channels (WhatsApp / phone / email from site config).
+ * The browser calls POST /api/enquiry, which validates server-side (zod),
+ * applies honeypot + rate limiting, and inserts through the anon key under
+ * an INSERT-only RLS policy. On success the visitor gets a real confirmation
+ * reference; the enquiry appears in the admin inbox immediately.
  *
- * Phase 2: implement `EnquiryService` against Supabase (insert + optional
- * notifications) and rebind the export below — the form UI stays unchanged.
+ * The form UI (validation, field errors, loading state) is unchanged from
+ * Phase 1 — only the transport and result handling were upgraded here.
  */
 
 export interface EnquiryPayload {
@@ -20,11 +20,14 @@ export interface EnquiryPayload {
   description: string;
   preferredContact: "whatsapp" | "call" | "email";
   consent: boolean;
+  /** Honeypot — bots fill this; humans never see it. */
+  website?: string;
 }
 
 export type EnquiryResult =
   | { status: "stored"; reference: string }
-  | { status: "not-connected"; message: string };
+  | { status: "not-connected"; message: string }
+  | { status: "error"; message: string };
 
 export interface EnquiryService {
   submit(payload: EnquiryPayload): Promise<EnquiryResult>;
@@ -39,17 +42,29 @@ export const BUDGET_RANGES = [
   "Ongoing monthly partnership",
 ] as const;
 
-const phaseOneService: EnquiryService = {
+const apiService: EnquiryService = {
   async submit(payload: EnquiryPayload): Promise<EnquiryResult> {
-    void payload; // Phase 1 stub: validated payload is intentionally not stored.
-    // Simulated latency so the UI's loading state is exercised honestly.
-    await new Promise((resolve) => setTimeout(resolve, 700));
-    return {
-      status: "not-connected",
-      message:
-        "Your details are ready, but the enquiry inbox is not connected yet — nothing has been saved. Please reach us directly on WhatsApp, phone or email and we will take it from there.",
-    };
+    try {
+      const res = await fetch("/api/enquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...payload, website: payload.website ?? "" }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; reference?: string; error?: string };
+      if (res.ok && data.ok) {
+        return { status: "stored", reference: data.reference ?? "LUNA-RECEIVED" };
+      }
+      if (res.status === 503) {
+        return {
+          status: "not-connected",
+          message: data.error ?? "The enquiry inbox is not connected yet — nothing has been saved.",
+        };
+      }
+      return { status: "error", message: data.error ?? "Something went wrong sending your enquiry. Please try again or reach us directly." };
+    } catch {
+      return { status: "error", message: "Network error. Please check your connection or reach us on WhatsApp, phone or email." };
+    }
   },
 };
 
-export const enquiryService: EnquiryService = phaseOneService;
+export const enquiryService: EnquiryService = apiService;

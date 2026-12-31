@@ -6,20 +6,24 @@ import { PageHero } from "@/components/sections/page-hero";
 import { Reveal } from "@/components/motion/reveal";
 import { CtaBand } from "@/components/sections/cta-band";
 import { buildMetadata } from "@/lib/seo";
-import { POSTS, getPost, readingTimeMinutes } from "@/data/posts";
+import { readingTimeMinutes } from "@/lib/reading-time";
+import { posts as postsRepo } from "@/lib/repositories";
 import { formatDate } from "@/lib/utils";
 
 interface Params {
   params: Promise<{ slug: string }>;
 }
 
-export function generateStaticParams() {
-  return POSTS.map((p) => ({ slug: p.slug }));
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  const all = await postsRepo.list();
+  return all.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
-  const post = getPost(slug);
+  const post = await postsRepo.getBySlug(slug);
   if (!post) return {};
   return buildMetadata({
     title: post.title,
@@ -79,12 +83,10 @@ function ArticleBody({ body }: { body: string[] }) {
 
 export default async function ArticlePage({ params }: Params) {
   const { slug } = await params;
-  const post = getPost(slug);
+  const post = await postsRepo.getBySlug(slug);
   if (!post) notFound();
 
-  const related = POSTS.filter((p) => p.slug !== post.slug)
-    .sort((a, b) => Number(b.category === post.category) - Number(a.category === post.category))
-    .slice(0, 3);
+  const related = await postsRepo.related(post, 3);
 
   const jsonLd = {
     "@context": "https://schema.org",

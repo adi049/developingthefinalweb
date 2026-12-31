@@ -9,19 +9,22 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { Button } from "@/components/ui/button";
 import { CtaBand } from "@/components/sections/cta-band";
 import { buildMetadata } from "@/lib/seo";
-import { PROJECTS, getProject } from "@/data/projects";
+import { projects as projectsRepo } from "@/lib/repositories";
 
 interface Params {
   params: Promise<{ slug: string }>;
 }
 
-export function generateStaticParams() {
-  return PROJECTS.map((p) => ({ slug: p.slug }));
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  const all = await projectsRepo.list();
+  return all.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
-  const project = getProject(slug);
+  const project = await projectsRepo.getBySlug(slug);
   if (!project) return {};
   return buildMetadata({
     title: `${project.title} — Case Study`,
@@ -32,10 +35,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function ProjectPage({ params }: Params) {
   const { slug } = await params;
-  const project = getProject(slug);
+  const project = await projectsRepo.getBySlug(slug);
   if (!project) notFound();
 
-  const others = PROJECTS.filter((p) => p.slug !== project.slug).slice(0, 3);
+  const allProjects = await projectsRepo.list();
+  const others = allProjects.filter((p) => p.slug !== project.slug).slice(0, 3);
   const host = (() => {
     try {
       return new URL(project.externalUrl).hostname.replace(/^www\./, "");
@@ -69,6 +73,52 @@ export default async function ProjectPage({ params }: Params) {
               <ProjectCover project={project} priority className="aspect-[16/8]" />
             </div>
           </Reveal>
+
+
+          {project.media && project.media.length > 0 && (
+            <div className="mt-14">
+              <SectionHeading
+                eyebrow="Project Media"
+                title={
+                  <>
+                    Inside the <span className="text-gold-gradient">project.</span>
+                  </>
+                }
+              />
+              <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {project.media.map((item, i) => (
+                  <Reveal key={i} delay={(i % 3) * 90}>
+                    <figure className="group overflow-hidden rounded-[var(--radius-card)] border border-line bg-abyss shadow-lift">
+                      {item.media.kind === "video" ? (
+                        <video
+                          src={item.media.src}
+                          controls
+                          playsInline
+                          preload="metadata"
+                          poster={project.cover.src}
+                          className="aspect-[16/10] w-full object-cover"
+                          aria-label={item.alt}
+                        />
+                      ) : (
+                        // eslint-disable-next-line @next/next/no-img-element -- admin-uploaded media may live on any configured storage host
+                        <img
+                          src={item.media.src}
+                          alt={item.alt}
+                          loading="lazy"
+                          className="aspect-[16/10] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                        />
+                      )}
+                      {(item.caption ?? item.media.caption) && (
+                        <figcaption className="bg-surface px-5 py-3.5 text-sm text-ink-soft">
+                          {item.caption ?? item.media.caption}
+                        </figcaption>
+                      )}
+                    </figure>
+                  </Reveal>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="mt-12 grid gap-12 lg:grid-cols-12">
             <div className="lg:col-span-7">

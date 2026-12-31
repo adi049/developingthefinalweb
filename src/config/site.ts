@@ -51,3 +51,18 @@ export const siteConfig = {
 } as const;
 
 export type SiteConfig = typeof siteConfig;
+
+/** Verified defaults used when the `site_settings` row is absent (pre-migration dev + resilient fallback). */
+export const DEFAULT_SETTINGS = {
+  phoneDisplay: siteConfig.contact.phoneDisplay,
+  phoneTel: siteConfig.contact.phoneTel,
+  whatsapp: siteConfig.contact.whatsapp,
+  email: siteConfig.contact.email,
+  description: siteConfig.description,
+  footerNote: "Creative digital presence. Quietly precise.",
+  instagram: siteConfig.socials.instagram,
+  facebook: siteConfig.socials.facebook,
+  linkedin: siteConfig.socials.linkedin,
+  x: siteConfig.socials.x,
+  youtube: siteConfig.socials.youtube,
+};

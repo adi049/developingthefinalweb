@@ -5,6 +5,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { Mail, Phone, Sparkles, X } from "lucide-react";
 import { WhatsAppIcon } from "@/components/layout/whatsapp-icon";
 import { siteConfig } from "@/config/site";
+import { DEFAULT_SETTINGS } from "@/config/site";
+import type { SiteSettings } from "@/lib/types";
 import { cn, EASE_LUNA } from "@/lib/utils";
 
 /**
@@ -13,7 +15,7 @@ import { cn, EASE_LUNA } from "@/lib/utils";
  * The AI assistant is a visual placeholder for Phase 3 — it opens an honest
  * "coming soon" panel with direct human channels; no fake chat is simulated.
  */
-export function FloatingActions() {
+export function FloatingActions({ settings = DEFAULT_SETTINGS }: { settings?: SiteSettings }) {
   const [aiOpen, setAiOpen] = useState(false);
   const [visible, setVisible] = useState(false);
 
@@ -32,15 +34,15 @@ export function FloatingActions() {
     {
       id: "whatsapp",
       label: "Chat on WhatsApp",
-      href: siteConfig.contact.whatsapp,
+      href: settings.whatsapp,
       external: true,
       icon: <WhatsAppIcon className="h-5 w-5 text-[#4ce080]" />,
       hover: "hover:border-[#25d366]/60",
     },
     {
       id: "call",
-      label: `Call ${siteConfig.contact.phoneDisplay}`,
-      href: `tel:${siteConfig.contact.phoneTel}`,
+      label: `Call ${settings.phoneDisplay}`,
+      href: `tel:${settings.phoneTel}`,
       external: false,
       icon: <Phone className="h-5 w-5 text-gold-pale" aria-hidden />,
       hover: "hover:border-gold-pale/60",
@@ -82,7 +84,7 @@ export function FloatingActions() {
             </p>
             <div className="mt-4 grid gap-2">
               <a
-                href={siteConfig.contact.whatsapp}
+                href={settings.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#8a5f14] via-gold-bright to-[#8a5f14] px-4 py-2.5 font-cinzel text-[11px] font-bold tracking-[0.16em] text-[#241a05] uppercase"
@@ -90,10 +92,10 @@ export function FloatingActions() {
                 <WhatsAppIcon className="h-4 w-4" /> WhatsApp Us
               </a>
               <a
-                href={`mailto:${siteConfig.contact.email}`}
+                href={`mailto:${settings.email}`}
                 className="glass-dark inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 font-cinzel text-[11px] font-semibold tracking-[0.16em] text-ivory uppercase"
               >
-                <Mail className="h-4 w-4 text-gold-pale" aria-hidden /> {siteConfig.contact.email}
+                <Mail className="h-4 w-4 text-gold-pale" aria-hidden /> {settings.email}
               </a>
             </div>
           </motion.div>

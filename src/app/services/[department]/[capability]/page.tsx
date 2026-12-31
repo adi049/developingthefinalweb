@@ -8,15 +8,18 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { Button } from "@/components/ui/button";
 import { CtaBand } from "@/components/sections/cta-band";
 import { buildMetadata } from "@/lib/seo";
-import { getCapability, listAllCapabilities } from "@/data/services";
+import { departments as departmentsRepo } from "@/lib/repositories";
 import { cn } from "@/lib/utils";
 
 interface Params {
   params: Promise<{ department: string; capability: string }>;
 }
 
-export function generateStaticParams() {
-  return listAllCapabilities().map(({ department, capability }) => ({
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  const all = await departmentsRepo.listAllCapabilities();
+  return all.map(({ department, capability }) => ({
     department: department.slug,
     capability: capability.slug,
   }));
@@ -24,7 +27,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { department: dSlug, capability: cSlug } = await params;
-  const found = getCapability(dSlug, cSlug);
+  const found = await departmentsRepo.getCapability(dSlug, cSlug);
   if (!found) return {};
   return buildMetadata({
     title: `${found.capability.title} — ${found.department.name.replace("LUNA ", "Luna ")}`,
@@ -42,7 +45,7 @@ const STEPS = [
 
 export default async function CapabilityPage({ params }: Params) {
   const { department: dSlug, capability: cSlug } = await params;
-  const found = getCapability(dSlug, cSlug);
+  const found = await departmentsRepo.getCapability(dSlug, cSlug);
   if (!found) notFound();
   const { department, capability } = found;
 

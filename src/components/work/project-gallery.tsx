@@ -5,11 +5,10 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Search, SearchX } from "lucide-react";
 import { ProjectCard } from "@/components/work/project-card";
-import { PROJECT_CATEGORIES } from "@/data/projects";
-import type { Project, ProjectCategory } from "@/lib/types";
+import type { PortfolioCategory, Project } from "@/lib/types";
 import { cn, EASE_LUNA } from "@/lib/utils";
 
-type Filter = ProjectCategory | "all";
+type Filter = string; // "all" or a portfolio_categories.slug (database-driven)
 
 /**
  * Portfolio gallery with category filters + search.
@@ -17,17 +16,26 @@ type Filter = ProjectCategory | "all";
  * Categories without verified public case studies yet show an honest
  * empty state instead of invented projects.
  */
-export function ProjectGallery({ allProjects, showSearch = true }: { allProjects: Project[]; showSearch?: boolean }) {
+export function ProjectGallery({
+  allProjects,
+  categories,
+  showSearch = true,
+}: {
+  allProjects: Project[];
+  /** Active portfolio categories from the database — admin-created ones appear automatically. */
+  categories: PortfolioCategory[];
+  showSearch?: boolean;
+}) {
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
   const reduce = useReducedMotion();
 
-  const available = useMemo(() => new Set(allProjects.map((p) => p.category)), [allProjects]);
+  const available = useMemo(() => new Set(allProjects.map((p) => p.categorySlug)), [allProjects]);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     return allProjects.filter((p) => {
-      const inCategory = filter === "all" || p.category === filter;
+      const inCategory = filter === "all" || p.categorySlug === filter;
       const inQuery =
         !q ||
         p.title.toLowerCase().includes(q) ||
@@ -41,9 +49,9 @@ export function ProjectGallery({ allProjects, showSearch = true }: { allProjects
     <div>
       <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filter projects by category">
-          {PROJECT_CATEGORIES.map((cat) => {
+          {[{ slug: "all" as const, name: "All Work" }, ...categories].map((cat) => {
             const active = filter === cat.slug;
-            const hasProjects = cat.slug === "all" || available.has(cat.slug as ProjectCategory);
+            const hasProjects = cat.slug === "all" || available.has(cat.slug);
             return (
               <button
                 key={cat.slug}
@@ -57,7 +65,7 @@ export function ProjectGallery({ allProjects, showSearch = true }: { allProjects
                     : "border-ink/15 bg-surface text-ink-soft hover:border-gold hover:text-ink",
                 )}
               >
-                {cat.label}
+                {cat.name}
                 {!hasProjects && <span className="sr-only"> — no published case studies yet</span>}
               </button>
             );

@@ -7,7 +7,7 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { ProcessTimeline } from "@/components/sections/process-timeline";
 import { CtaBand } from "@/components/sections/cta-band";
 import { buildMetadata } from "@/lib/seo";
-import { PROCESS_STEPS } from "@/data/process";
+import { staticContent } from "@/lib/repositories";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = buildMetadata({
@@ -40,7 +40,10 @@ const CLIENT_POINTS = [
   },
 ];
 
-export default function ProcessPage() {
+export const revalidate = 60;
+
+export default async function ProcessPage() {
+  const PROCESS_STEPS = await staticContent.processSteps();
   return (
     <>
       <PageHero

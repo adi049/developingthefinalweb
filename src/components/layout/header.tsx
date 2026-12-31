@@ -8,18 +8,21 @@ import { ArrowRight, Menu, Phone, X } from "lucide-react";
 import { Logo } from "@/components/layout/logo";
 import { WhatsAppIcon } from "@/components/layout/whatsapp-icon";
 import { siteConfig } from "@/config/site";
+import { DEFAULT_SETTINGS } from "@/config/site";
+import type { SiteSettings } from "@/lib/types";
 import { cn, EASE_LUNA } from "@/lib/utils";
 
 const NAV = [
   { label: "About", href: "/about" },
   { label: "Services", href: "/services" },
   { label: "Our Work", href: "/work" },
+  { label: "Gallery", href: "/gallery" },
   { label: "Industries", href: "/industries" },
   { label: "Process", href: "/process" },
   { label: "Insights", href: "/insights" },
 ] as const;
 
-export function Header() {
+export function Header({ settings = DEFAULT_SETTINGS }: { settings?: SiteSettings }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -78,12 +81,12 @@ export function Header() {
 
           <div className="flex items-center gap-2.5 sm:gap-3">
             <a
-              href={`tel:${siteConfig.contact.phoneTel}`}
+              href={`tel:${settings.phoneTel}`}
               className="hidden items-center gap-2 font-cinzel text-[12px] font-semibold tracking-[0.14em] text-ink-soft transition-colors hover:text-crimson md:inline-flex"
-              aria-label={`Call Managed By Luna at ${siteConfig.contact.phoneDisplay}`}
+              aria-label={`Call Managed By Luna at ${settings.phoneDisplay}`}
             >
               <Phone className="h-4 w-4" aria-hidden />
-              <span className="hidden xl:inline">{siteConfig.contact.phoneDisplay}</span>
+              <span className="hidden xl:inline">{settings.phoneDisplay}</span>
             </a>
             <Link
               href="/contact"
@@ -159,7 +162,7 @@ export function Header() {
                 </Link>
                 <div className="grid grid-cols-2 gap-3">
                   <a
-                    href={siteConfig.contact.whatsapp}
+                    href={settings.whatsapp}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="glass-dark inline-flex items-center justify-center gap-2 rounded-full px-4 py-3.5 font-cinzel text-[11px] font-semibold tracking-[0.16em] text-ivory uppercase"
@@ -167,7 +170,7 @@ export function Header() {
                     <WhatsAppIcon className="h-4 w-4 text-[#4ce080]" /> WhatsApp
                   </a>
                   <a
-                    href={`tel:${siteConfig.contact.phoneTel}`}
+                    href={`tel:${settings.phoneTel}`}
                     className="glass-dark inline-flex items-center justify-center gap-2 rounded-full px-4 py-3.5 font-cinzel text-[11px] font-semibold tracking-[0.16em] text-ivory uppercase"
                   >
                     <Phone className="h-4 w-4 text-gold-pale" aria-hidden /> Call Us

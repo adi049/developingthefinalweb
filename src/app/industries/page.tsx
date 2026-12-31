@@ -5,7 +5,7 @@ import { PageHero } from "@/components/sections/page-hero";
 import { Reveal } from "@/components/motion/reveal";
 import { CtaBand } from "@/components/sections/cta-band";
 import { buildMetadata } from "@/lib/seo";
-import { INDUSTRIES } from "@/data/industries";
+import { industries } from "@/lib/repositories";
 
 export const metadata: Metadata = buildMetadata({
   title: "Industries We Serve",
@@ -23,7 +23,10 @@ const ICONS = {
   "general-businesses": Briefcase,
 } as const;
 
-export default function IndustriesPage() {
+export const revalidate = 60;
+
+export default async function IndustriesPage() {
+  const INDUSTRIES = await industries.list();
   return (
     <>
       <PageHero

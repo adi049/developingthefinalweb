@@ -7,20 +7,23 @@ import { Reveal } from "@/components/motion/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { CtaBand } from "@/components/sections/cta-band";
 import { buildMetadata } from "@/lib/seo";
-import { DEPARTMENTS, getDepartment } from "@/data/services";
+import { departments as departmentsRepo } from "@/lib/repositories";
 import { cn } from "@/lib/utils";
 
 interface Params {
   params: Promise<{ department: string }>;
 }
 
-export function generateStaticParams() {
-  return DEPARTMENTS.map((d) => ({ department: d.slug }));
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  const all = await departmentsRepo.list();
+  return all.map((d) => ({ department: d.slug }));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { department: slug } = await params;
-  const dept = getDepartment(slug);
+  const dept = await departmentsRepo.getBySlug(slug);
   if (!dept) return {};
   return buildMetadata({
     title: `${dept.name.replace("LUNA ", "Luna ")} — ${dept.title}`,
@@ -38,10 +41,11 @@ const ACCENT_CHIP: Record<string, string> = {
 
 export default async function DepartmentPage({ params }: Params) {
   const { department: slug } = await params;
-  const dept = getDepartment(slug);
+  const dept = await departmentsRepo.getBySlug(slug);
   if (!dept) notFound();
 
-  const siblings = DEPARTMENTS.filter((d) => d.slug !== dept.slug);
+  const allDepts = await departmentsRepo.list();
+  const siblings = allDepts.filter((d) => d.slug !== dept.slug);
 
   return (
     <>

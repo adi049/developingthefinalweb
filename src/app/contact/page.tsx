@@ -4,6 +4,7 @@ import { Clock3, Mail, MessagesSquare, Phone, ShieldCheck } from "lucide-react";
 import { PageHero } from "@/components/sections/page-hero";
 import { Reveal } from "@/components/motion/reveal";
 import { EnquiryForm } from "@/components/sections/enquiry-form";
+import { departments as departmentsRepo } from "@/lib/repositories";
 import { buildMetadata } from "@/lib/seo";
 import { siteConfig } from "@/config/site";
 import { WhatsAppIcon } from "@/components/layout/whatsapp-icon";
@@ -52,8 +53,10 @@ interface SearchParams {
   searchParams: Promise<{ service?: string }>;
 }
 
+export const revalidate = 60;
+
 export default async function ContactPage({ searchParams }: SearchParams) {
-  const { service } = await searchParams;
+  const [{ service }, departmentList] = await Promise.all([searchParams, departmentsRepo.list()]);
   const initialService = typeof service === "string" ? service : "";
 
   return (
@@ -103,9 +106,9 @@ export default async function ContactPage({ searchParams }: SearchParams) {
                   <ShieldCheck className="h-5 w-5 text-gold" aria-hidden /> A note on this form
                 </h3>
                 <p className="mt-2.5 text-sm leading-relaxed text-ink-soft">
-                  Phase 1 of this website validates your enquiry but does not yet store it — the secure inbox connects
-                  in the next phase. The form will tell you plainly. In the meantime, WhatsApp, phone and email above
-                  reach us right now.
+                  Enquiries submitted here are saved securely to the studio inbox and answered personally. If the
+                  inbox is ever unavailable, the form will tell you plainly and you can still reach us instantly on
+                  WhatsApp, phone or email above. We never share your details.
                 </p>
               </div>
             </Reveal>
@@ -146,7 +149,7 @@ export default async function ContactPage({ searchParams }: SearchParams) {
                 </p>
                 <div className="mt-8">
                   <Suspense fallback={<p className="text-sm text-ink-faint">Preparing the form…</p>}>
-                    <EnquiryForm initialService={initialService} />
+                    <EnquiryForm initialService={initialService} departments={departmentList} />
                   </Suspense>
                 </div>
               </div>

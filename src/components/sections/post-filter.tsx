@@ -4,45 +4,47 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Clock3, Search, SearchX } from "lucide-react";
-import { POST_CATEGORIES, readingTimeMinutes } from "@/data/posts";
-import type { BlogPost } from "@/lib/types";
+import { readingTimeMinutes } from "@/lib/reading-time";
+import type { BlogCategory, BlogPost } from "@/lib/types";
 import { cn, EASE_LUNA, formatDate } from "@/lib/utils";
 
 /** Category-filtered + searchable article grid (brief: blog listing filters). */
-export function PostFilter({ posts }: { posts: BlogPost[] }) {
+export function PostFilter({ posts, categories }: { posts: BlogPost[]; categories: BlogCategory[] }) {
   const [category, setCategory] = useState("All");
   const [query, setQuery] = useState("");
   const reduce = useReducedMotion();
 
+  const categoryBySlug = useMemo(() => new Map(categories.map((c) => [c.slug, c.name])), [categories]);
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     return posts.filter((p) => {
-      const inCategory = category === "All" || p.category === category;
+      const inCategory =
+        category === "All" || p.categorySlug === category || p.category === categoryBySlug.get(category);
       const inQuery = !q || p.title.toLowerCase().includes(q) || p.excerpt.toLowerCase().includes(q);
       return inCategory && inQuery;
     });
-  }, [posts, category, query]);
+  }, [posts, category, query, categoryBySlug]);
 
   return (
     <div>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filter articles by category">
-          {POST_CATEGORIES.map((cat) => (
+          {["All", ...categories.map((c) => c.slug)].map((catSlug) => { const cat = catSlug === "All" ? "All" : (categoryBySlug.get(catSlug) ?? catSlug); return (
             <button
-              key={cat}
+              key={catSlug}
               type="button"
-              onClick={() => setCategory(cat)}
-              aria-pressed={category === cat}
+              onClick={() => setCategory(catSlug)}
+              aria-pressed={category === catSlug}
               className={cn(
                 "rounded-full border px-4.5 py-2.5 font-cinzel text-[11px] font-semibold tracking-[0.16em] uppercase transition-all duration-300",
-                category === cat
+                category === catSlug
                   ? "border-transparent bg-abyss text-ivory shadow-glass-dark"
                   : "border-ink/15 bg-surface text-ink-soft hover:border-gold hover:text-ink",
               )}
             >
               {cat}
             </button>
-          ))}
+          ); })}
         </div>
         <label className="relative block w-full max-w-xs">
           <span className="sr-only">Search articles</span>

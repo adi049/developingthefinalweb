@@ -3,21 +3,37 @@ import { ArrowUpRight, Mail, Phone } from "lucide-react";
 import { Logo } from "@/components/layout/logo";
 import { WhatsAppIcon } from "@/components/layout/whatsapp-icon";
 import { siteConfig } from "@/config/site";
-import { DEPARTMENTS } from "@/data/services";
+import { DEFAULT_SETTINGS } from "@/config/site";
+import type { Department, SiteSettings } from "@/lib/types";
 
 const EXPLORE = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
   { label: "Our Work", href: "/work" },
+  { label: "Gallery", href: "/gallery" },
   { label: "Industries", href: "/industries" },
   { label: "Our Process", href: "/process" },
   { label: "Insights", href: "/insights" },
   { label: "Contact", href: "/contact" },
 ];
 
-export function Footer() {
+export function Footer({
+  departmentList = [],
+  settings = DEFAULT_SETTINGS,
+}: {
+  /** Departments from the repository layer (Supabase when configured). */
+  departmentList?: Department[];
+  /** Merged site settings (DB overrides verified defaults). */
+  settings?: SiteSettings;
+}) {
   const year = new Date().getFullYear();
-  const { socials } = siteConfig;
+  const socials = {
+    instagram: settings.instagram,
+    facebook: settings.facebook,
+    linkedin: settings.linkedin,
+    x: settings.x,
+    youtube: settings.youtube,
+  };
 
   return (
     <footer className="mesh-dark noise-overlay relative overflow-hidden text-ivory">
@@ -39,7 +55,7 @@ export function Footer() {
             </p>
             <div className="mt-6 flex flex-wrap gap-2.5">
               <a
-                href={siteConfig.contact.whatsapp}
+                href={settings.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="glass-dark inline-flex items-center gap-2 rounded-full px-5 py-2.5 font-cinzel text-[11px] font-semibold tracking-[0.16em] uppercase transition-colors hover:border-[#25d366]/50"
@@ -47,10 +63,10 @@ export function Footer() {
                 <WhatsAppIcon className="h-4 w-4 text-[#4ce080]" /> WhatsApp
               </a>
               <a
-                href={`tel:${siteConfig.contact.phoneTel}`}
+                href={`tel:${settings.phoneTel}`}
                 className="glass-dark inline-flex items-center gap-2 rounded-full px-5 py-2.5 font-cinzel text-[11px] font-semibold tracking-[0.16em] uppercase transition-colors hover:border-gold-pale/50"
               >
-                <Phone className="h-4 w-4 text-gold-pale" aria-hidden /> {siteConfig.contact.phoneDisplay}
+                <Phone className="h-4 w-4 text-gold-pale" aria-hidden /> {settings.phoneDisplay}
               </a>
             </div>
           </div>
@@ -72,7 +88,7 @@ export function Footer() {
             <div>
               <h3 className="font-cinzel text-[11px] font-bold tracking-[0.3em] text-ivory/50 uppercase">Services</h3>
               <ul className="mt-5 space-y-2.5">
-                {DEPARTMENTS.map((dept) => (
+                {departmentList.map((dept) => (
                   <li key={dept.slug}>
                     <Link href={`/services/${dept.slug}`} className="link-sweep font-cinzel text-[13px] tracking-[0.12em] text-ivory/75 uppercase transition-colors hover:text-gold-pale">
                       {dept.name}
@@ -91,17 +107,17 @@ export function Footer() {
               <h3 className="font-cinzel text-[11px] font-bold tracking-[0.3em] text-ivory/50 uppercase">Contact</h3>
               <ul className="mt-5 space-y-3 text-sm text-ivory/75">
                 <li>
-                  <a href={`tel:${siteConfig.contact.phoneTel}`} className="inline-flex items-center gap-2 transition-colors hover:text-gold-pale">
-                    <Phone className="h-4 w-4 text-gold-bright/80" aria-hidden /> {siteConfig.contact.phoneDisplay}
+                  <a href={`tel:${settings.phoneTel}`} className="inline-flex items-center gap-2 transition-colors hover:text-gold-pale">
+                    <Phone className="h-4 w-4 text-gold-bright/80" aria-hidden /> {settings.phoneDisplay}
                   </a>
                 </li>
                 <li>
-                  <a href={`mailto:${siteConfig.contact.email}`} className="inline-flex items-center gap-2 break-all transition-colors hover:text-gold-pale">
-                    <Mail className="h-4 w-4 shrink-0 text-gold-bright/80" aria-hidden /> {siteConfig.contact.email}
+                  <a href={`mailto:${settings.email}`} className="inline-flex items-center gap-2 break-all transition-colors hover:text-gold-pale">
+                    <Mail className="h-4 w-4 shrink-0 text-gold-bright/80" aria-hidden /> {settings.email}
                   </a>
                 </li>
                 <li>
-                  <a href={siteConfig.contact.whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 transition-colors hover:text-gold-pale">
+                  <a href={settings.whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 transition-colors hover:text-gold-pale">
                     <WhatsAppIcon className="h-4 w-4 shrink-0 text-[#4ce080]" /> Chat on WhatsApp
                   </a>
                 </li>
@@ -124,7 +140,7 @@ export function Footer() {
           <p className="font-cinzel text-[11px] tracking-[0.24em] text-ivory/50 uppercase">
             © {year} {siteConfig.name}. All rights reserved.
           </p>
-          <p className="font-serif text-base text-ivory/45 italic">Creative digital presence. Quietly precise.</p>
+          <p className="font-serif text-base text-ivory/45 italic">{settings.footerNote}</p>
           <nav aria-label="Legal" className="flex gap-6">
             <Link href="/privacy" className="link-sweep font-cinzel text-[11px] tracking-[0.2em] text-ivory/60 uppercase transition-colors hover:text-gold-pale">
               Privacy Policy

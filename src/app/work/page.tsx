@@ -3,7 +3,7 @@ import { PageHero } from "@/components/sections/page-hero";
 import { ProjectGallery } from "@/components/work/project-gallery";
 import { CtaBand } from "@/components/sections/cta-band";
 import { buildMetadata } from "@/lib/seo";
-import { PROJECTS } from "@/data/projects";
+import { portfolioCategories, projects } from "@/lib/repositories";
 
 export const metadata: Metadata = buildMetadata({
   title: "Our Work — Portfolio & Case Studies",
@@ -12,7 +12,10 @@ export const metadata: Metadata = buildMetadata({
   path: "/work",
 });
 
-export default function WorkPage() {
+export const revalidate = 60;
+
+export default async function WorkPage() {
+  const [PROJECTS, CATEGORIES] = await Promise.all([projects.list(), portfolioCategories.listActive()]);
   return (
     <>
       <PageHero
@@ -27,7 +30,7 @@ export default function WorkPage() {
       />
       <section className="mesh-light px-4 py-16 sm:px-6 md:px-10 md:py-20" aria-label="Project gallery">
         <div className="mx-auto max-w-7xl">
-          <ProjectGallery allProjects={PROJECTS} />
+          <ProjectGallery allProjects={PROJECTS} categories={CATEGORIES} />
         </div>
       </section>
       <CtaBand />

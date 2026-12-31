@@ -28,11 +28,7 @@ import { FaqAccordion } from "@/components/sections/faq-accordion";
 import { CtaBand } from "@/components/sections/cta-band";
 import { buildMetadata } from "@/lib/seo";
 import { siteConfig } from "@/config/site";
-import { DEPARTMENTS } from "@/data/services";
-import { PROJECTS } from "@/data/projects";
-import { INDUSTRIES } from "@/data/industries";
-import { PROCESS_STEPS, FAQS } from "@/data/process";
-import { TEAM } from "@/data/team";
+import { departments, industries, portfolioCategories, projects, staticContent } from "@/lib/repositories";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = buildMetadata({
@@ -42,7 +38,7 @@ export const metadata: Metadata = buildMetadata({
   keywords: ["digital agency", "website development", "AI automation", "social media management", "creative studio"],
 });
 
-const DEPT_ICONS = { "luna-digital": Code2, "luna-automate": Bot, "luna-creative": Clapperboard, "luna-growth": TrendingUp } as const;
+const DEPT_ICONS: Record<string, typeof Code2> = { "luna-digital": Code2, "luna-automate": Bot, "luna-creative": Clapperboard, "luna-growth": TrendingUp };
 const DEPT_CARD_STYLES: Record<string, { ring: string; chip: string; glow: string }> = {
   gold: { ring: "hover:border-gold/60", chip: "bg-gold/12 text-[#7c5410]", glow: "from-gold/25" },
   violet: { ring: "hover:border-royal/50", chip: "bg-royal/10 text-royal", glow: "from-royal/25" },
@@ -78,7 +74,18 @@ const WHY_LUNA = [
   },
 ];
 
-export default function HomePage() {
+export const revalidate = 60;
+
+export default async function HomePage() {
+  const [DEPARTMENTS, PROJECTS, PORTFOLIO_CATEGORIES, INDUSTRIES, PROCESS_STEPS, FAQS, TEAM] = await Promise.all([
+    departments.list(),
+    projects.list(),
+    portfolioCategories.listActive(),
+    industries.list(),
+    staticContent.processSteps(),
+    staticContent.faqs(),
+    staticContent.team(),
+  ]);
   return (
     <>
       {/* SECTION 1 — HERO */}
@@ -178,7 +185,7 @@ export default function HomePage() {
             </Reveal>
           </div>
           <div className="mt-12">
-            <ProjectGallery allProjects={PROJECTS} showSearch={false} />
+            <ProjectGallery allProjects={PROJECTS} categories={PORTFOLIO_CATEGORIES} showSearch={false} />
           </div>
           <div className="mt-10 sm:hidden">
             <Button href="/work" variant="outline" className="w-full">

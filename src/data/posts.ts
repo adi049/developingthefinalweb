@@ -166,3 +166,5 @@ export function readingTimeMinutes(post: BlogPost): number {
 }
 
 export const POST_CATEGORIES = ["All", ...Array.from(new Set(POSTS.map((p) => p.category)))];
+// Phase 2: public filters now load BlogCategory rows via repositories;
+// this seed constant remains only for local/dev fallback data.

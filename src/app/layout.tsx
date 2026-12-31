@@ -20,6 +20,7 @@ import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { FloatingActions } from "@/components/layout/floating-actions";
 import { defaultMetadata } from "@/lib/seo";
+import { departments as departmentsRepo, getSiteSettings } from "@/lib/repositories";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = defaultMetadata;
@@ -33,7 +34,8 @@ const fontVars = {
 } as React.CSSProperties;
 
 /** Verified structured data only — no invented ratings, addresses or stats. */
-const jsonLd = {
+function buildJsonLd(email: string, telephone: string, description: string) {
+  return {
   "@context": "https://schema.org",
   "@graph": [
     {
@@ -42,9 +44,9 @@ const jsonLd = {
       name: siteConfig.name,
       url: siteConfig.url,
       logo: `${siteConfig.url}${siteConfig.logo}`,
-      email: siteConfig.contact.email,
-      telephone: siteConfig.contact.phoneTel,
-      description: siteConfig.description,
+      email,
+      telephone,
+      description,
       slogan: siteConfig.tagline,
     },
     {
@@ -53,12 +55,15 @@ const jsonLd = {
       url: siteConfig.url,
       name: siteConfig.name,
       publisher: { "@id": `${siteConfig.url}/#organization` },
-      description: siteConfig.description,
+      description,
     },
   ],
-};
+  };
+}
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const [settings, departmentList] = await Promise.all([getSiteSettings(), departmentsRepo.list()]);
+  const jsonLd = buildJsonLd(settings.email, settings.phoneTel, settings.description);
   return (
     <html lang="en" style={fontVars} className="scroll-smooth">
       <head>
@@ -69,10 +74,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a href="#main-content" className="skip-link font-cinzel text-[11px] font-bold tracking-[0.18em] uppercase">
           Skip to content
         </a>
-        <Header />
+        <Header settings={settings} />
         <main id="main-content">{children}</main>
-        <Footer />
-        <FloatingActions />
+        <Footer departmentList={departmentList} settings={settings} />
+        <FloatingActions settings={settings} />
       </body>
     </html>
   );

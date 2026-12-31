@@ -1,4 +1,4 @@
-import type { Project, ProjectCategory } from "@/lib/types";
+import type { Project } from "@/lib/types";
 
 /**
  * Verified live projects, carried over from the studio's existing portfolio
@@ -6,8 +6,12 @@ import type { Project, ProjectCategory } from "@/lib/types";
  * published production addresses. Covers are CSS-composed brand visuals —
  * no fabricated screenshots, client metrics or outcome claims.
  */
-export const PROJECT_CATEGORIES: { slug: ProjectCategory | "all"; label: string }[] = [
-  { slug: "all", label: "All Work" },
+/**
+ * Seed category labels (Phase 2: these become rows in `portfolio_categories`).
+ * SEO-friendly public filter labels; project rows keep their verified
+ * descriptive label (e.g. "Live Website") in `categoryLabel`.
+ */
+export const SEED_PROJECT_CATEGORIES: { slug: string; label: string }[] = [
   { slug: "websites", label: "Websites" },
   { slug: "apps-software", label: "Apps & Software" },
   { slug: "ai-automation", label: "AI & Automation" },
@@ -20,7 +24,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "urvi",
     title: "URVI",
-    category: "websites",
+    categorySlug: "websites",
     categoryLabel: "Live Website",
     industry: "Creative Studio",
     description:
@@ -34,7 +38,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "ansh-makeovers",
     title: "ANSH MAKEOVERS",
-    category: "websites",
+    categorySlug: "websites",
     categoryLabel: "Beauty / Creative Website",
     industry: "Beauty & Makeovers",
     description:
@@ -48,7 +52,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "24seven-library-management",
     title: "24SEVEN LIBRARY MANAGEMENT",
-    category: "apps-software",
+    categorySlug: "apps-software",
     categoryLabel: "Education / Management Platform",
     industry: "Education",
     description:
@@ -62,7 +66,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "skin-revital",
     title: "SKIN REVITAL",
-    category: "websites",
+    categorySlug: "websites",
     categoryLabel: "Wellness / Aesthetic Website",
     industry: "Wellness & Aesthetics",
     description:
@@ -75,7 +79,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "24seven-library",
     title: "24SEVEN LIBRARY",
-    category: "websites",
+    categorySlug: "websites",
     categoryLabel: "Education Platform Website",
     industry: "Education",
     description:
@@ -88,7 +92,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "the-dental-point",
     title: "THE DENTAL POINT",
-    category: "websites",
+    categorySlug: "websites",
     categoryLabel: "Healthcare / Clinic Website",
     industry: "Healthcare & Clinics",
     description:
@@ -101,7 +105,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "new-rpl",
     title: "NEW RPL",
-    category: "branding-design",
+    categorySlug: "branding-design",
     categoryLabel: "Digital / Experimental",
     industry: "Digital Brand",
     description:
@@ -114,7 +118,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "damandeep-kaur",
     title: "DAMANDEEP KAUR",
-    category: "websites",
+    categorySlug: "websites",
     categoryLabel: "Personal / Portfolio Website",
     industry: "Personal Portfolio",
     description:

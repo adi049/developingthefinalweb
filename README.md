@@ -1,9 +1,10 @@
-# MANAGED BY LUNA — Official Website (Phase 1)
+# MANAGED BY LUNA — Official Website (Phase 2)
 
 A premium public website for **Managed By Luna** — a digital growth, technology,
 creative and automation studio. Built with **Next.js (App Router) + TypeScript +
-Tailwind CSS v4**, with a typed data layer and repository abstractions ready for
-the Phase 2 Supabase backend.
+Tailwind CSS v4**, backed by **Supabase (Postgres + Auth + Storage)** with a
+typed repository layer and a secure, database-driven admin control centre.
+See [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md) for setup.
 
 > Brand assets, verified contact details, team information and the live-project
 > portfolio were carried over from the studio's existing site
@@ -40,7 +41,10 @@ npm run dev                  # http://localhost:3000
 - `/industries` + `/industries/[slug]` — six industry guides
 - `/process` — interactive project journey
 - `/insights` + `/insights/[slug]` — editorial blog with filters, reading time, related articles
-- `/contact` — enquiry form (validated; honestly reports Phase-1 non-storage), verified direct channels
+- `/gallery` — public media gallery (published library media + external videos, lightbox)
+- `/admin/login` — administrator sign-in (hidden entry: click/tap the site logo 4× quickly)
+- `/admin/*` — control centre: overview, inquiries, projects, categories, media library, gallery, services, blog, FAQs, team, settings, activity logs (database admins only)
+- `/contact` — enquiry form persisted to Supabase `inquiries` (server-validated, rate-limited, honest error states)
 - `/privacy`, `/terms` — legal pages
 - `/sitemap.xml`, `/robots.txt` — generated SEO files
 
@@ -57,7 +61,9 @@ src/
     work/         ProjectCover/Card/Gallery (filterable portfolio)
   config/site.ts  Single source of truth: brand, verified contact, socials (null until verified)
   data/           Typed content: services, projects, industries, posts, team, process, faq
-  lib/            types, repositories (Phase-2 seam), seo helpers, utils
+  lib/            types, repositories (Supabase-backed), supabase clients, admin (auth/queries/actions)
+  app/admin/      Login + protected control centre (route group)
+supabase/         Migrations (schema+RLS+buckets, seed) and RLS tests
   services/       EnquiryService interface + Phase 1 stub implementation
 public/images/    Optimized brand assets (crest, crescent artwork, OG image, team portraits)
 docs/             Inspection findings + design system documentation
@@ -81,8 +87,16 @@ Garamond, Montserrat, Space Grotesk) are self-hosted via Fontsource.
 
 ## Environment
 
-See [`.env.example`](.env.example). Phase 1 needs no secrets;
-`NEXT_PUBLIC_SITE_URL` defaults to `https://managedbyluna.com`.
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | no | Canonical URL (default https://managedbyluna.com) |
+| `NEXT_PUBLIC_SUPABASE_URL` | **Phase 2** | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | **Phase 2** | Publishable (anon) key — safe only because RLS governs every table. Legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY` also accepted. |
+
+Copy `.env.example` to `.env.local`; never commit real values. Without
+Supabase env vars, development falls back to local seed data (`src/data/*`)
+while production renders empty content with a loud log — by design, never
+silent stale data. There is **no service-role key** in this codebase.
 
 ## Phase boundaries (per brief)
 

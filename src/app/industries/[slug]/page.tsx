@@ -8,19 +8,22 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { Button } from "@/components/ui/button";
 import { CtaBand } from "@/components/sections/cta-band";
 import { buildMetadata } from "@/lib/seo";
-import { INDUSTRIES, getIndustry } from "@/data/industries";
+import { industries as industriesRepo } from "@/lib/repositories";
 
 interface Params {
   params: Promise<{ slug: string }>;
 }
 
-export function generateStaticParams() {
-  return INDUSTRIES.map((i) => ({ slug: i.slug }));
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  const all = await industriesRepo.list();
+  return all.map((i) => ({ slug: i.slug }));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
-  const industry = getIndustry(slug);
+  const industry = await industriesRepo.getBySlug(slug);
   if (!industry) return {};
   return buildMetadata({
     title: `${industry.title} — Digital Solutions`,
@@ -31,10 +34,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function IndustryPage({ params }: Params) {
   const { slug } = await params;
-  const industry = getIndustry(slug);
+  const industry = await industriesRepo.getBySlug(slug);
   if (!industry) notFound();
 
-  const others = INDUSTRIES.filter((i) => i.slug !== industry.slug).slice(0, 3);
+  const allIndustries = await industriesRepo.list();
+  const others = allIndustries.filter((i) => i.slug !== industry.slug).slice(0, 3);
 
   return (
     <>
