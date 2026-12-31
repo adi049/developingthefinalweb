@@ -9,24 +9,9 @@ create extension if not exists pgcrypto;
 -- Helpers
 -- ---------------------------------------------------------------------------
 
--- True only when the current JWT belongs to a row in admin_profiles with
--- role = 'admin'. SECURITY DEFINER with a pinned search_path so RLS policies
--- on admin_profiles itself cannot recurse. "Authenticated" alone is NOT admin.
-create or replace function public.is_admin()
-returns boolean
-language sql
-stable
-security definer
-set search_path = public
-as $$
-  select exists (
-    select 1 from public.admin_profiles
-    where user_id = auth.uid() and role = 'admin'
-  );
-$$;
-
-revoke all on function public.is_admin() from public;
-grant execute on function public.is_admin() to authenticated;
+-- is_admin() is defined further below, directly after the admin_profiles
+-- table it reads: PostgreSQL validate SQL function bodies at CREATE time,
+-- so the table must exist first.
 
 -- updated_at maintenance
 create or replace function public.set_updated_at()
@@ -49,6 +34,25 @@ create table if not exists public.admin_profiles (
   display_name text not null default '',
   created_at  timestamptz not null default now()
 );
+
+-- True only when the current JWT belongs to a row in admin_profiles with
+-- role = 'admin'. SECURITY DEFINER with a pinned search_path so RLS policies
+-- on admin_profiles itself cannot recurse. "Authenticated" alone is NOT admin.
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.admin_profiles
+    where user_id = auth.uid() and role = 'admin'
+  );
+$$;
+
+revoke all on function public.is_admin() from public;
+grant execute on function public.is_admin() to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Services: service_departments + services

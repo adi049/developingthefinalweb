@@ -55,9 +55,12 @@ public routes, SEO/accessibility groundwork, and a backend-ready data layer.
 
 Supabase backend, dynamic CMS and secure admin control centre are fully
 implemented in code. **No live Supabase project was available in the build
-environment**, so migrations are written but **not applied**, the RLS tests are
-written but **not executed**, and no live login/upload was tested. Nothing in
-this section claims otherwise. Owner setup: [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md).
+environment**, so migrations are written but **not applied to a live
+project**, and no live login/upload was tested. They **have** been executed
+against a local PostgreSQL 16 with Supabase-compatible stubs, and the pgTAP
+RLS suite passes 49/49 there (see *Phase 2 Final Hardening* below). Nothing
+in this section claims a live integration that has not happened. Owner
+setup: [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md).
 
 ### Tables (migration `20260101000001_phase2_schema.sql`)
 
@@ -80,12 +83,16 @@ Idempotent (`ON CONFLICT DO NOTHING` / guarded inserts): 4 departments,
 ### RLS & storage
 
 RLS enabled on all 18 tables with explicit policies: anon reads
-published/active only; `inquiries` is anon-INSERT-only (`status='new'` +
-consent); `is_admin()` SECURITY DEFINER helper (pinned `search_path`)
-checks the `admin_profiles` row — authenticated alone is never admin.
-Buckets `media-private` (admin-only) and `media-public` (public read,
-admin write); uploads land private as drafts and move to public only on
-publish. `supabase/tests/rls_tests.sql` — **not yet executed** (no project).
+published/active only; `is_admin()` SECURITY DEFINER helper (pinned
+`search_path`) checks the `admin_profiles` row — authenticated alone is
+never admin. Migration `20260101000003` hardening supersedes the original
+anon-INSERT design: `inquiries` now has **no anonymous access at all**
+(server-only writes via the enquiry route). Buckets `media-private`
+(admin-only) and `media-public` (public read, admin write); uploads land
+private as drafts and move to public only on publish.
+`supabase/tests/rls_tests.sql` (49 pgTAP assertions) — **executed locally:
+49/49 PASS** (PostgreSQL 16 + Supabase-compatible stubs); a live-project run
+is still pending owner setup.
 
 ### Auth & admin (`/admin/*`, noindex)
 
@@ -123,15 +130,62 @@ routes + sitemap, so new slugs go live without rebuilds.
 | `npm run typecheck` | ✅ strict TS clean |
 | `npm run lint` | ✅ 0 errors, 0 warnings |
 | `npm run build` | ✅ success — all public + 14 admin routes compile |
-| Supabase migrations / RLS tests / live auth / uploads | ⚠️ **PENDING — no project credentials available; not executed, not claimed** |
+| Migrations 0001–0003 + 49-assertion pgTAP RLS suite (local PostgreSQL 16, Supabase-compatible `auth`/`storage` stubs) | ✅ **executed locally — all migrations apply cleanly, 49/49 assertions pass** (see hardening section) |
+| Live Supabase project / live auth / live uploads | ⚠️ **PENDING — no project credentials available; not claimed** |
 
 ### Remaining external setup (owner)
 
 1. Create Supabase project; set env vars (§2 of setup guide); redeploy.
-2. Apply both migrations; confirm seed counts.
+2. Apply all three migrations in order; confirm seed counts.
 3. Disable sign-ups; create first Auth user + `admin_profiles` row.
-4. Run `supabase/tests/rls_tests.sql` on a scratch project; record results here.
+4. Re-run `supabase test db` on the real project to confirm the local results.
 5. Smoke-test login, enquiry persistence, upload→publish, gallery publish.
+
+## Phase 2 Final Hardening — VERIFIED LOCALLY ✅ (live project pending)
+
+1. **Server-only enquiries** (migration `20260101000003_enquiry_server_only.sql`):
+   anonymous INSERT on `inquiries` dropped and all anon table privileges
+   revoked. A dedicated server-only privileged client
+   (`src/lib/supabase/privileged.ts`, `SUPABASE_SERVICE_ROLE_KEY` — never
+   `NEXT_PUBLIC_*`, never imported by browser code) serves only
+   `POST /api/enquiry`. Admin dashboard unchanged: normal authenticated
+   sessions + RLS. Rate limiting is now **database-backed and atomic**
+   (`public.consume_enquiry_rate_limit`, 5/min + 30/hr per SHA-256 IP hash,
+   advisory-lock serialised, opportunistic cleanup) replacing the in-memory
+   `Map`. Honeypot-first fake success, Zod validation, consent enforcement,
+   safe logging (request id + outcome only), and honest 503 (unconfigured /
+   DB failure) / 429 (limited) responses preserved.
+2. **Published-media dependency protection** (`src/lib/admin/actions.ts`):
+   unpublishing media is blocked while any *published* project cover,
+   project-gallery item, gallery item, blog cover or published team photo
+   references it, with an admin message naming what to unpublish/detach
+   first. Publishing a project/blog/gallery item validates that its cover
+   and attached media are published and in the public bucket; team-photo
+   changes on published members likewise. Pages can never go live with
+   inaccessible media.
+3. **Storage integrity:** media registration is idempotent and verifies the
+   storage object exists before writing metadata; the upload widget deletes
+   the just-uploaded object if registration fails (no orphans). Bucket moves
+   (publish/unpublish) download-verify, copy, update metadata, remove the
+   source, and run compensating rollbacks on any failure; deletes back up
+   the object in memory and restore it if metadata deletion fails. Storage
+   errors are never reported as success; XHR/TUS progress untouched;
+   private-draft/public-published separation maintained.
+4. **Category deletion:** blocked with plain-language counts when any
+   projects/content (any status) still reference the category; FK races
+   surface the same friendly message — never raw database errors.
+5. **Documentation:** `.env.example`, `docs/SUPABASE_SETUP.md`, `README.md`
+   updated (server-only key guidance, 3-migration order, 503/429 behaviour).
+
+### Hardening verification (actually executed)
+
+| Check | Result |
+| --- | --- |
+| Migrations 0001–0003 on local PostgreSQL 16.2 (Supabase-compatible stubs; only local deviation: `pgcrypto` line stripped as the minimal bundled Postgres lacks contrib — `gen_random_uuid()` is core since PG13) | ✅ all apply cleanly — caught and fixed one latent bug: `is_admin()` is now created after `admin_profiles` (PostgreSQL validates SQL bodies at CREATE) |
+| pgTAP RLS suite (`supabase/tests/rls_tests.sql` + `000-setup-tests-hooks.sql`, role/JWT simulation via `SET LOCAL ROLE` + `request.jwt.claims`) | ✅ **49/49 PASS** — anon cannot read/insert `inquiries`, sees published-only content and public media only, cannot upload/delete; non-admin cannot modify content, read admin data, or self-promote via `admin_profiles`; admin manages content; `activity_logs` immutable even for admins; rate-limiter RPCs service-role-only and functional |
+| `npm run lint` / `npm run typecheck` / `npm run build` | ✅ clean / clean / success — all public + 14 admin routes compile |
+| Enquiry route smoke (unconfigured) | ✅ honest 503; invalid payload 422; honeypot fake-success 200 |
+| Live Supabase project | ⚠️ **still pending owner credentials — not applied, not claimed** |
 
 ## Explicitly NOT in Phase 2 (per brief)
 

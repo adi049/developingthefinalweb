@@ -1,8 +1,11 @@
 /**
  * Supabase environment resolution.
  * Public values only in NEXT_PUBLIC_* vars. The anon/publishable key is safe
- * for browsers ONLY because Row Level Security governs every table — no
- * service-role key is used anywhere in this codebase.
+ * for browsers ONLY because Row Level Security governs every table.
+ * The service-role key is intentionally NOT read here: it exists only in
+ * `SUPABASE_SERVICE_ROLE_KEY`, is read solely by the server-only privileged
+ * client (`@/lib/supabase/privileged`, used by the enquiry route), and must
+ * never be prefixed with NEXT_PUBLIC_ or shipped to the browser.
  */
 export const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? "";
 export const supabaseAnonKey =

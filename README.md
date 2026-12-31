@@ -44,7 +44,7 @@ npm run dev                  # http://localhost:3000
 - `/gallery` — public media gallery (published library media + external videos, lightbox)
 - `/admin/login` — administrator sign-in (hidden entry: click/tap the site logo 4× quickly)
 - `/admin/*` — control centre: overview, inquiries, projects, categories, media library, gallery, services, blog, FAQs, team, settings, activity logs (database admins only)
-- `/contact` — enquiry form persisted to Supabase `inquiries` (server-validated, rate-limited, honest error states)
+- `/contact` — enquiry form persisted to Supabase `inquiries` (written **only** by the server-side enquiry route via a service-role client — anonymous browsers have no direct access; DB-backed rate limiting, honest error states)
 - `/privacy`, `/terms` — legal pages
 - `/sitemap.xml`, `/robots.txt` — generated SEO files
 
@@ -63,7 +63,7 @@ src/
   data/           Typed content: services, projects, industries, posts, team, process, faq
   lib/            types, repositories (Supabase-backed), supabase clients, admin (auth/queries/actions)
   app/admin/      Login + protected control centre (route group)
-supabase/         Migrations (schema+RLS+buckets, seed) and RLS tests
+supabase/         Migrations (schema+RLS+buckets, seed, server-only enquiries) and executable pgTAP RLS tests
   services/       EnquiryService interface + Phase 1 stub implementation
 public/images/    Optimized brand assets (crest, crescent artwork, OG image, team portraits)
 docs/             Inspection findings + design system documentation
@@ -92,11 +92,15 @@ Garamond, Montserrat, Space Grotesk) are self-hosted via Fontsource.
 | `NEXT_PUBLIC_SITE_URL` | no | Canonical URL (default https://managedbyluna.com) |
 | `NEXT_PUBLIC_SUPABASE_URL` | **Phase 2** | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | **Phase 2** | Publishable (anon) key — safe only because RLS governs every table. Legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY` also accepted. |
+| `SUPABASE_SERVICE_ROLE_KEY` | **Phase 2** | Service-role secret — **server-only**, used exclusively by `POST /api/enquiry`. Never `NEXT_PUBLIC_`, never in browser code. |
 
 Copy `.env.example` to `.env.local`; never commit real values. Without
 Supabase env vars, development falls back to local seed data (`src/data/*`)
 while production renders empty content with a loud log — by design, never
-silent stale data. There is **no service-role key** in this codebase.
+silent stale data. The service-role key exists **only** in server-side
+environment variables (`src/lib/supabase/privileged.ts`, imported solely by
+the enquiry route); the admin dashboard always uses normal authenticated
+sessions + RLS. See [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md).
 
 ## Phase boundaries (per brief)
 

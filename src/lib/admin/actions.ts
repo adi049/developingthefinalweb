@@ -27,6 +27,193 @@ function revalidatePublic(...paths: string[]) {
   for (const p of paths) revalidatePath(p);
 }
 
+type AdminDb = Awaited<ReturnType<typeof db>>;
+
+interface MediaSummary {
+  id: string;
+  title: string;
+  status: string | null;
+  bucket: string | null;
+  public_url: string | null;
+}
+
+function friendlyDbError(context: string, error?: { code?: string | null } | null): ActionResult {
+  console.error("[ManagedByLuna] admin_action_failed", { context, code: error?.code ?? "unknown" });
+  return fail(`Could not complete this ${context} right now. Please try again.`);
+}
+
+function storageErrorCode(error: unknown): string {
+  if (!error || typeof error !== "object") return "unknown";
+  const e = error as { code?: unknown; status?: unknown };
+  if (typeof e.code === "string" && e.code) return e.code;
+  if (typeof e.status === "number" || typeof e.status === "string") return String(e.status);
+  return "unknown";
+}
+
+/** Ensures every referenced media asset exists, is published, and lives in the public bucket with a URL. */
+async function validatePublicMedia(
+  supabase: AdminDb,
+  mediaIds: Array<string | null | undefined>,
+  context: string,
+): Promise<ActionResult> {
+  const uniqueIds = Array.from(new Set(mediaIds.filter((id): id is string => Boolean(id))));
+  if (uniqueIds.length === 0) return ok;
+
+  const { data, error } = await supabase
+    .from("media_assets")
+    .select("id,title,status,bucket,public_url")
+    .in("id", uniqueIds);
+  if (error) return friendlyDbError(`${context} media check`, error);
+
+  const byId = new Map<string, MediaSummary>(
+    ((data ?? []) as unknown as MediaSummary[]).map((m) => [String(m.id), m]),
+  );
+  const inaccessible: string[] = [];
+  for (const id of uniqueIds) {
+    const media = byId.get(id);
+    if (!media || media.status !== "published" || media.bucket !== "media-public" || !media.public_url) {
+      inaccessible.push(media?.title?.trim() ? `“${media.title.trim()}”` : "a missing or private media file");
+    }
+  }
+  if (inaccessible.length > 0) {
+    return fail(
+      `Publish the following media first (Media Library): ${Array.from(new Set(inaccessible)).join(", ")}. ` +
+        `A published ${context} page can only reference media that is publicly accessible.`,
+    );
+  }
+  return ok;
+}
+
+interface MediaReferenceGroup {
+  label: string;
+  items: string[];
+  total: number;
+}
+
+function summarizeReferenceGroup(label: string, items: string[]): MediaReferenceGroup {
+  return { label, items: items.slice(0, 3), total: items.length };
+}
+
+/**
+ * Finds content that references a media asset. With `publishedOnly`, only
+ * public content is reported (used to block unpublishing); otherwise every
+ * reference is reported (used to block deletion and avoid silent cascades).
+ * Returns null when a lookup fails.
+ */
+async function getMediaReferences(
+  supabase: AdminDb,
+  mediaId: string,
+  publishedOnly: boolean,
+): Promise<MediaReferenceGroup[] | null> {
+  const groups: MediaReferenceGroup[] = [];
+
+  let coversQuery = supabase
+    .from("projects")
+    .select("id,title,slug")
+    .eq("cover_media_id", mediaId)
+    .order("title");
+  if (publishedOnly) coversQuery = coversQuery.eq("status", "published");
+  const projectCovers = await coversQuery;
+  if (projectCovers.error) return null;
+  const covers = (projectCovers.data ?? []) as unknown as Array<{ title: string }>;
+  if (covers.length) groups.push(summarizeReferenceGroup("Project cover image", covers.map((r) => r.title)));
+
+  const links = await supabase.from("project_media").select("project_id").eq("media_id", mediaId);
+  if (links.error) return null;
+  const projectIds = Array.from(new Set(((links.data ?? []) as Array<{ project_id: string }>).map((r) => r.project_id)));
+  if (projectIds.length) {
+    let projectsQuery = supabase.from("projects").select("id,title,slug").in("id", projectIds).order("title");
+    if (publishedOnly) projectsQuery = projectsQuery.eq("status", "published");
+    const projects = await projectsQuery;
+    if (projects.error) return null;
+    const rows = (projects.data ?? []) as unknown as Array<{ title: string }>;
+    if (rows.length) groups.push(summarizeReferenceGroup("Project gallery media", rows.map((r) => r.title)));
+  }
+
+  let galleryQuery = supabase
+    .from("gallery_items")
+    .select("id,title")
+    .eq("media_id", mediaId)
+    .eq("source_type", "upload")
+    .order("title");
+  if (publishedOnly) galleryQuery = galleryQuery.eq("status", "published");
+  const gallery = await galleryQuery;
+  if (gallery.error) return null;
+  const galleryRows = (gallery.data ?? []) as unknown as Array<{ title: string }>;
+  if (galleryRows.length) groups.push(summarizeReferenceGroup("Gallery item", galleryRows.map((r) => r.title)));
+
+  let postsQuery = supabase
+    .from("blog_posts")
+    .select("id,title,slug")
+    .eq("cover_media_id", mediaId)
+    .order("title");
+  if (publishedOnly) postsQuery = postsQuery.eq("status", "published");
+  const posts = await postsQuery;
+  if (posts.error) return null;
+  const postRows = (posts.data ?? []) as unknown as Array<{ title: string }>;
+  if (postRows.length) groups.push(summarizeReferenceGroup("Blog post cover image", postRows.map((r) => r.title)));
+
+  let teamQuery = supabase
+    .from("team_members")
+    .select("id,name,display_name")
+    .eq("photo_media_id", mediaId)
+    .order("display_name");
+  if (publishedOnly) teamQuery = teamQuery.eq("status", "published");
+  const team = await teamQuery;
+  if (team.error) return null;
+  const teamRows = (team.data ?? []) as unknown as Array<{ name: string; display_name: string }>;
+  if (teamRows.length) {
+    groups.push(
+      summarizeReferenceGroup(
+        "Team profile photo",
+        teamRows.map((r) => r.display_name?.trim() || r.name),
+      ),
+    );
+  }
+
+  return groups;
+}
+
+function formatReferenceGroups(groups: MediaReferenceGroup[]): string {
+  return groups
+    .map((g) => {
+      const names = g.items.map((item) => `“${item}”`).join(", ");
+      const more = g.total > g.items.length ? ` (+${g.total - g.items.length} more)` : "";
+      return `${g.label}: ${names}${more}`;
+    })
+    .join("; ");
+}
+
+async function storageObjectExists(
+  supabase: AdminDb,
+  bucket: string,
+  path: string,
+): Promise<boolean | null> {
+  const { data, error } = await supabase.storage.from(bucket).list("", { limit: 100, search: path });
+  if (error) return null;
+  return (data ?? []).some((obj) => obj.name === path);
+}
+
+async function validateProjectForPublish(
+  supabase: AdminDb,
+  projectId: string | null,
+  coverMediaId: string | null | undefined,
+): Promise<ActionResult> {
+  const ids: string[] = [];
+  if (coverMediaId) ids.push(coverMediaId);
+
+  if (projectId) {
+    const { data, error } = await supabase
+      .from("project_media")
+      .select("media_id")
+      .eq("project_id", projectId);
+    if (error) return friendlyDbError("project media check", error);
+    for (const row of (data ?? []) as Array<{ media_id: string }>) ids.push(row.media_id);
+  }
+
+  return validatePublicMedia(supabase, ids, "project");
+}
+
 /* ================= AUTH ================= */
 
 export async function loginAction(formData: FormData): Promise<ActionResult> {
@@ -136,12 +323,38 @@ export async function saveBlogCategory(id: string | null, input: unknown): Promi
 async function deleteCategory(table: CategoryTable, id: string, blockerTable: string, blockerLabel: string): Promise<ActionResult> {
   const admin = await requireAdmin();
   const supabase = await db();
-  const { count } = await supabase.from(blockerTable).select("id", { count: "exact", head: true }).eq("category_id", id).eq("status", "published");
-  if ((count ?? 0) > 0) {
-    return fail(`This category contains ${count} published ${blockerLabel}. Reassign or archive them first.`);
+
+  // Any dependent record — draft, published or archived — keeps referencing
+  // the category, so deletion is blocked until it is reassigned or removed.
+  const [{ count: totalCount, error: totalError }, { count: publishedCount, error: publishedError }] =
+    await Promise.all([
+      supabase.from(blockerTable).select("id", { count: "exact", head: true }).eq("category_id", id),
+      supabase.from(blockerTable).select("id", { count: "exact", head: true }).eq("category_id", id).eq("status", "published"),
+    ]);
+  if (totalError || publishedError) {
+    return friendlyDbError("category usage check", totalError ?? publishedError);
   }
+
+  const total = totalCount ?? 0;
+  const published = publishedCount ?? 0;
+  if (total > 0) {
+    const publishedNote = published > 0 ? ` (${published} published)` : "";
+    return fail(
+      `This category is still used by ${total} ${blockerLabel}${publishedNote}. ` +
+        `Reassign or delete those ${blockerLabel} first, then delete the category.`,
+    );
+  }
+
   const { error } = await supabase.from(table).delete().eq("id", id);
-  if (error) return fail(error.message);
+  if (error) {
+    if (error.code === "23503" || error.message.toLowerCase().includes("foreign key")) {
+      return fail(
+        `This category is still used by existing ${blockerLabel}. ` +
+          `Reassign or delete those ${blockerLabel} first, then delete the category.`,
+      );
+    }
+    return friendlyDbError("category deletion", error);
+  }
   await logActivity(admin, "delete", CATEGORY_LABEL[table], id);
   revalidatePublic("/work", "/gallery", "/insights", "/sitemap.xml");
   revalidatePath("/admin/categories"); revalidatePath("/admin/gallery"); revalidatePath("/admin/blog");
@@ -194,6 +407,10 @@ export async function saveProject(id: string | null, input: unknown): Promise<Ac
   const v = parsed.data;
   const slug = v.slug && slugSchema.safeParse(v.slug).success ? v.slug : slugify(v.title);
   const supabase = await db();
+  if (v.status === "published") {
+    const mediaCheck = await validateProjectForPublish(supabase, id, v.coverMediaId ?? null);
+    if (!mediaCheck.ok) return mediaCheck;
+  }
   const payload: Record<string, unknown> = {
     title: v.title, slug, category_id: v.categoryId, summary: v.summary || null,
     description: v.description, industry: v.industry, project_url: v.projectUrl,
@@ -217,6 +434,21 @@ export async function setProjectStatus(id: string, status: string): Promise<Acti
   const parsed = contentStatusSchema.safeParse(status);
   if (!parsed.success) return fail("Invalid status.");
   const supabase = await db();
+  if (parsed.data === "published") {
+    const { data: project, error: fetchError } = await supabase
+      .from("projects")
+      .select("cover_media_id")
+      .eq("id", id)
+      .maybeSingle();
+    if (fetchError) return friendlyDbError("project publish check", fetchError);
+    if (!project) return fail("Project not found.");
+    const mediaCheck = await validateProjectForPublish(
+      supabase,
+      id,
+      (project as { cover_media_id: string | null }).cover_media_id,
+    );
+    if (!mediaCheck.ok) return mediaCheck;
+  }
   const patch: Record<string, unknown> = { status: parsed.data };
   if (parsed.data === "published") patch.published_at = new Date().toISOString();
   const { data, error } = await supabase.from("projects").update(patch).eq("id", id).select("slug").single();
@@ -252,16 +484,57 @@ export async function attachProjectMedia(projectId: string, input: unknown): Pro
   const parsed = projectMediaInput.safeParse(input);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Invalid input");
   const supabase = await db();
-  const { error } = await supabase.from("project_media").insert({
+
+  const { data: project, error: projectError } = await supabase
+    .from("projects")
+    .select("id,status")
+    .eq("id", projectId)
+    .maybeSingle();
+  if (projectError) return friendlyDbError("project media attachment", projectError);
+  if (!project) return fail("Project not found.");
+
+  const { data: media, error: mediaError } = await supabase
+    .from("media_assets")
+    .select("id")
+    .eq("id", parsed.data.mediaId)
+    .maybeSingle();
+  if (mediaError) return friendlyDbError("project media attachment", mediaError);
+  if (!media) return fail("The selected media no longer exists. Choose another file from the Media Library.");
+
+  // A published project must never gain an inaccessible media reference.
+  // Draft projects may attach draft media; publishing re-validates everything.
+  if ((project as { status: string }).status === "published") {
+    const mediaCheck = await validatePublicMedia(supabase, [parsed.data.mediaId], "project");
+    if (!mediaCheck.ok) return mediaCheck;
+  }
+
+  const { data: link, error } = await supabase.from("project_media").insert({
     project_id: projectId, media_id: parsed.data.mediaId, kind: parsed.data.kind,
     caption: parsed.data.caption || null, alt_text: parsed.data.altText || null, sort_order: parsed.data.sortOrder,
-  });
-  if (error) return fail(error.message);
+  }).select("id").single();
+  if (error) {
+    if (error.code === "23505" || error.message.toLowerCase().includes("duplicate")) {
+      return fail("This media is already attached to the project.");
+    }
+    return friendlyDbError("project media attachment", error);
+  }
+
   if (parsed.data.kind === "cover") {
-    await supabase.from("projects").update({ cover_media_id: parsed.data.mediaId }).eq("id", projectId);
+    const { error: coverError } = await supabase
+      .from("projects")
+      .update({ cover_media_id: parsed.data.mediaId })
+      .eq("id", projectId);
+    if (coverError) {
+      // Roll back the link so a failed cover update never reports success
+      // while leaving a half-applied attachment behind.
+      const linkId = (link as { id: string } | null)?.id;
+      if (linkId) await supabase.from("project_media").delete().eq("id", linkId);
+      return friendlyDbError("project cover update", coverError);
+    }
   }
   await logActivity(admin, "attach_media", "project", projectId, { mediaId: parsed.data.mediaId });
   revalidatePath("/admin/projects");
+  revalidatePath(`/admin/projects/${projectId}`);
   return ok;
 }
 
@@ -302,13 +575,59 @@ export async function registerMedia(input: unknown): Promise<ActionResult & { id
   const limit = v.kind === "image" ? MEDIA_LIMITS.imageMaxBytes : MEDIA_LIMITS.videoMaxBytes;
   if (v.fileSize > limit) return fail(`File exceeds the ${v.kind} limit of ${Math.round(limit / 1024 / 1024)} MB.`);
   const supabase = await db();
+
+  // Idempotent retry: if this exact storage object is already registered,
+  // return the existing row instead of deleting a live object below.
+  const { data: existing, error: existingError } = await supabase
+    .from("media_assets")
+    .select("id")
+    .eq("bucket", v.bucket)
+    .eq("storage_path", v.storagePath)
+    .maybeSingle();
+  if (existingError) return friendlyDbError("media registration", existingError);
+  if (existing) return { ok: true, id: (existing as { id: string }).id };
+
+  // Verify the uploaded object really exists before creating metadata for it.
+  const exists = await storageObjectExists(supabase, v.bucket, v.storagePath);
+  if (exists === null) {
+    console.error("[ManagedByLuna] media_registration_failed", { context: "storage_verify", code: "unknown" });
+    return fail("Could not verify the uploaded file in storage. Please try uploading again.");
+  }
+  if (!exists) {
+    return fail("The uploaded file could not be found in private storage. Please upload it again.");
+  }
+
   const { data, error } = await supabase.from("media_assets").insert({
     title: v.title, bucket: v.bucket, storage_path: v.storagePath, public_url: null,
     kind: v.kind, mime_type: v.mimeType, file_size: v.fileSize,
     width: v.width ?? null, height: v.height ?? null,
     alt_text: v.altText, caption: v.caption, status: "draft",
   }).select("id").single();
-  if (error) return fail(error.message);
+  if (error) {
+    if (error.code === "23505" || error.message.toLowerCase().includes("duplicate")) {
+      const { data: raced } = await supabase
+        .from("media_assets")
+        .select("id")
+        .eq("bucket", v.bucket)
+        .eq("storage_path", v.storagePath)
+        .maybeSingle();
+      if (raced) return { ok: true, id: (raced as { id: string }).id };
+    }
+    // Metadata registration failed: remove the just-uploaded object so it
+    // cannot become an orphan. Never report success for a partial upload.
+    const { error: cleanupError } = await supabase.storage.from(v.bucket).remove([v.storagePath]);
+    if (cleanupError) {
+      console.error("[ManagedByLuna] media_registration_cleanup_failed", { code: storageErrorCode(cleanupError) });
+      return fail(
+        "The file was uploaded but could not be registered in the media library, and cleanup also failed. " +
+          "Please contact the studio administrator before retrying.",
+      );
+    }
+    return fail(
+      "The file was uploaded but could not be registered in the media library. " +
+        "It has been removed from storage — please try uploading again.",
+    );
+  }
   await logActivity(admin, "upload", "media", data?.id as string, { mimeType: v.mimeType });
   revalidatePath("/admin/media");
   return { ok: true, id: data?.id as string };
@@ -328,28 +647,94 @@ export async function updateMediaMeta(id: string, input: { title?: string; altTe
   return ok;
 }
 
-/** Moves a storage object between private (draft) and public (published) buckets. */
+/**
+ * Moves a storage object between private (draft) and public (published)
+ * buckets with compensating rollbacks. Storage is never reported as moved
+ * when any step (download, upload, metadata update, source removal) fails.
+ * Unpublishing is additionally blocked while published content uses the media.
+ */
 async function moveMediaObject(admin: AdminProfile, mediaId: string, toPublic: boolean): Promise<ActionResult> {
   const supabase = await db();
   const { data: row, error } = await supabase.from("media_assets").select("*").eq("id", mediaId).single();
   if (error || !row) return fail("Media not found.");
+
+  if (!toPublic) {
+    const blockers = await getMediaReferences(supabase, mediaId, true);
+    if (blockers === null) return friendlyDbError("media unpublish check", null);
+    if (blockers.length > 0) {
+      return fail(
+        `This media cannot be unpublished because published content still uses it: ${formatReferenceGroups(blockers)}. ` +
+          "Unpublish or detach that content first, then try again.",
+      );
+    }
+  }
+
   const fromBucket = String(row.bucket);
   const toBucket = toPublic ? "media-public" : "media-private";
   const path = String(row.storage_path);
-  if (fromBucket !== toBucket) {
-    const { data: blob, error: dlErr } = await supabase.storage.from(fromBucket).download(path);
-    if (dlErr || !blob) return fail("Could not read the stored file.");
-    const { error: upErr } = await supabase.storage.from(toBucket).upload(path, blob, { contentType: String(row.mime_type ?? "application/octet-stream"), upsert: true });
-    if (upErr) return fail(`Failed to move file: ${upErr.message}`);
-    await supabase.storage.from(fromBucket).remove([path]);
-  }
+  const previousPublicUrl = (row.public_url as string | null) ?? null;
+  const previousStatus = String(row.status ?? "draft");
   const publicUrl = toPublic
     ? supabase.storage.from(toBucket).getPublicUrl(path).data.publicUrl
     : null;
+  const nextStatus = toPublic ? "published" : "draft";
+
+  if (fromBucket === toBucket) {
+    const { error: updErr } = await supabase.from("media_assets").update({
+      bucket: toBucket, public_url: publicUrl, status: nextStatus,
+    }).eq("id", mediaId);
+    if (updErr) return friendlyDbError("media metadata update", updErr);
+    await logActivity(admin, toPublic ? "publish" : "unpublish", "media", mediaId);
+    return ok;
+  }
+
+  const { data: blob, error: dlErr } = await supabase.storage.from(fromBucket).download(path);
+  if (dlErr || !blob) {
+    console.error("[ManagedByLuna] media_move_failed", { context: "download", code: storageErrorCode(dlErr) });
+    return fail("Could not read the stored file, so nothing was changed. Please try again.");
+  }
+
+  const { error: upErr } = await supabase.storage.from(toBucket).upload(path, blob, {
+    contentType: String(row.mime_type ?? "application/octet-stream"),
+    upsert: true,
+  });
+  if (upErr) {
+    console.error("[ManagedByLuna] media_move_failed", { context: "upload_destination", code: storageErrorCode(upErr) });
+    return fail("Could not copy the file to its new storage location, so nothing was changed. Please try again.");
+  }
+
   const { error: updErr } = await supabase.from("media_assets").update({
-    bucket: toBucket, public_url: publicUrl, status: toPublic ? "published" : "draft",
+    bucket: toBucket, public_url: publicUrl, status: nextStatus,
   }).eq("id", mediaId);
-  if (updErr) return fail(updErr.message);
+  if (updErr) {
+    // Roll back the destination copy; the source object is untouched.
+    const { error: rollbackError } = await supabase.storage.from(toBucket).remove([path]);
+    if (rollbackError) {
+      console.error("[ManagedByLuna] media_move_rollback_failed", { context: "metadata_update", code: storageErrorCode(rollbackError) });
+    }
+    return friendlyDbError("media move", updErr);
+  }
+
+  const { error: removeErr } = await supabase.storage.from(fromBucket).remove([path]);
+  if (removeErr) {
+    // Metadata already points at the destination: revert it and remove the
+    // destination copy so the media returns to its exact previous state.
+    const { error: revertErr } = await supabase.from("media_assets").update({
+      bucket: fromBucket, public_url: previousPublicUrl, status: previousStatus,
+    }).eq("id", mediaId);
+    if (!revertErr) {
+      const { error: rollbackError } = await supabase.storage.from(toBucket).remove([path]);
+      if (rollbackError) {
+        console.error("[ManagedByLuna] media_move_rollback_failed", { context: "source_remove", code: storageErrorCode(rollbackError) });
+      }
+    } else {
+      console.error("[ManagedByLuna] media_move_rollback_failed", { context: "metadata_revert", code: revertErr.code ?? "unknown" });
+    }
+    return fail(
+      "The file was copied but the original could not be removed, so the move was rolled back. Please try again.",
+    );
+  }
+
   await logActivity(admin, toPublic ? "publish" : "unpublish", "media", mediaId);
   return ok;
 }
@@ -368,12 +753,61 @@ export async function setMediaPublished(id: string, published: boolean): Promise
 export async function deleteMedia(id: string): Promise<ActionResult> {
   const admin = await requireAdmin();
   const supabase = await db();
-  const { data: row } = await supabase.from("media_assets").select("*").eq("id", id).maybeSingle();
+  const { data: row, error: fetchError } = await supabase.from("media_assets").select("*").eq("id", id).maybeSingle();
+  if (fetchError) return friendlyDbError("media deletion", fetchError);
   if (!row) return fail("Media not found.");
-  // FK-safe: project_media/gallery_items restrict deletion while referenced.
+
+  // Never silently cascade-detach content: any reference blocks deletion.
+  const references = await getMediaReferences(supabase, id, false);
+  if (references === null) return friendlyDbError("media deletion check", null);
+  if (references.length > 0) {
+    return fail(
+      `This media is still attached to: ${formatReferenceGroups(references)}. ` +
+        "Remove those attachments first, then delete the media.",
+    );
+  }
+
+  const bucket = String(row.bucket);
+  const path = String(row.storage_path);
+  const mimeType = String(row.mime_type ?? "application/octet-stream");
+
+  // Keep an in-memory backup so a metadata failure after the storage removal
+  // can be rolled back instead of leaving a dangling media row.
+  const { data: backup, error: dlErr } = await supabase.storage.from(bucket).download(path);
+  if (dlErr) {
+    const exists = await storageObjectExists(supabase, bucket, path);
+    if (exists === null || exists) {
+      console.error("[ManagedByLuna] media_delete_failed", { context: "backup_download", code: storageErrorCode(dlErr) });
+      return fail("Could not read the stored file before deletion, so nothing was changed. Please try again.");
+    }
+  }
+
+  const { error: removeErr } = await supabase.storage.from(bucket).remove([path]);
+  if (removeErr) {
+    console.error("[ManagedByLuna] media_delete_failed", { context: "storage_remove", code: storageErrorCode(removeErr) });
+    return fail("Could not delete the stored file, so the media record was kept. Please try again.");
+  }
+
   const { error } = await supabase.from("media_assets").delete().eq("id", id);
-  if (error) return fail(error.message.includes("foreign key") || error.message.includes("violates") ? "This media is attached to projects or gallery items. Remove those attachments first." : error.message);
-  await supabase.storage.from(String(row.bucket)).remove([String(row.storage_path)]);
+  if (error) {
+    if (backup) {
+      const { error: restoreErr } = await supabase.storage.from(bucket).upload(path, backup, {
+        contentType: mimeType,
+        upsert: true,
+      });
+      if (restoreErr) {
+        console.error("[ManagedByLuna] media_delete_rollback_failed", { code: storageErrorCode(restoreErr) });
+      }
+    }
+    if (error.code === "23503" || error.message.toLowerCase().includes("foreign key")) {
+      return fail(
+        "This media became attached to content while deletion was starting. " +
+          "Remove those attachments first, then delete the media.",
+      );
+    }
+    return friendlyDbError("media deletion", error);
+  }
+
   await logActivity(admin, "delete", "media", id);
   revalidatePublic("/gallery", "/work");
   revalidatePath("/admin/media");
@@ -634,6 +1068,19 @@ export async function updateTeamMember(id: string, input: unknown): Promise<Acti
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Invalid input");
   const v = parsed.data;
   const supabase = await db();
+  if (v.photoMediaId) {
+    const { data: member, error: fetchError } = await supabase
+      .from("team_members")
+      .select("status")
+      .eq("id", id)
+      .maybeSingle();
+    if (fetchError) return friendlyDbError("team profile media check", fetchError);
+    if (!member) return fail("Team member not found.");
+    if ((member as { status: string }).status === "published") {
+      const mediaCheck = await validatePublicMedia(supabase, [v.photoMediaId], "team profile photo");
+      if (!mediaCheck.ok) return mediaCheck;
+    }
+  }
   const { error } = await supabase.from("team_members").update({
     name: v.name, display_name: v.displayName, roles: v.roles, credential_line: v.credentialLine,
     bio: v.bio, focus: v.focus, stack: v.stack.length ? v.stack : null, photo_media_id: v.photoMediaId ?? null,

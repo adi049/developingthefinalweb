@@ -53,6 +53,13 @@ export function UploadWidget({ onUploaded }: { onUploaded?: (id: string) => void
     if (file.size > limit) return fail(`“${file.name}” exceeds the ${isVideo ? "video" : "image"} limit of ${Math.round(limit / 1048576)} MB.`);
 
     const path = `${crypto.randomUUID()}.${extOf(file.name)}`;
+    let uploadedPath: string | null = path;
+    const cleanupUploadedObject = async (): Promise<boolean> => {
+      if (!uploadedPath) return true;
+      const { error } = await createClient().storage.from("media-private").remove([uploadedPath]);
+      if (!error) uploadedPath = null;
+      return !error;
+    };
     try {
       const supabase = createClient();
       const { data: sessionData } = await supabase.auth.getSession();
@@ -111,13 +118,27 @@ export function UploadWidget({ onUploaded }: { onUploaded?: (id: string) => void
         width: dims?.width ?? null,
         height: dims?.height ?? null,
       });
-      if (!result.ok) return fail(result.error);
+      if (!result.ok) {
+        const cleaned = await cleanupUploadedObject();
+        return fail(
+          cleaned
+            ? `${result.error} The uploaded file was removed from storage, so nothing was left behind. Please try again.`
+            : `${result.error} The uploaded file also could not be removed from storage — please contact the administrator before retrying.`,
+        );
+      }
+      uploadedPath = null;
       setUploads((u) => u.map((x) => (x.name === id ? { ...x, status: "done" } : x)));
       toast(`Uploaded “${file.name}” as a draft.`);
       onUploaded?.(result.id ?? "");
       router.refresh();
     } catch (err) {
-      fail(err instanceof Error ? err.message : "Upload failed.");
+      const cleaned = await cleanupUploadedObject().catch(() => false);
+      const base = err instanceof Error ? err.message : "Upload failed.";
+      fail(
+        cleaned
+          ? `${base} Any partially uploaded file was removed from storage.`
+          : `${base} A partially uploaded file could not be removed from storage — please contact the administrator before retrying.`,
+      );
     }
   }
 

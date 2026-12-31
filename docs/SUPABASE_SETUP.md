@@ -107,9 +107,19 @@ delete the `admin_profiles` row (the Auth user then has no admin rights).
 - Every upload gets a random UUID storage path in `media-private` and a
   `media_assets` **draft** row. Nothing is public until "Publish" is clicked
   in Media Library (which moves the object to `media-public`).
-- Projects, posts and gallery items can only **safely** reference published
-  media publicly; the public repositories additionally refuse to emit private
-  URLs even if a row is misconfigured.
+- Upload integrity: the bytes are stored first, the object is verified in
+  storage, and only then is metadata registered. If registration fails, the
+  uploaded object is removed again (no orphans); a duplicate registration for
+  the same object is treated idempotently. Bucket moves (publish/unpublish)
+  use compensating rollbacks and never report success when a storage step
+  fails; media deletion removes storage first (with an in-memory backup for
+  rollback) and refuses to run while anything still references the file.
+- Dependency protection: publishing a project requires its cover and every
+  attached media item to be published in the public bucket; publishing a
+  blog post or gallery item validates its selected media the same way.
+  Unpublishing media is blocked while any published project cover/gallery,
+  gallery item, blog cover or team photo still uses it — the admin message
+  names the exact content to unpublish or detach first.
 
 ## 8. Smoke tests after setup
 
