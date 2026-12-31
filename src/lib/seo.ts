@@ -8,11 +8,14 @@ interface BuildMetadataInput {
   type?: "website" | "article" | "profile";
   publishedTime?: string;
   keywords?: string[];
+  /** Per-route OG/Twitter image (falls back to the site OG image). */
+  image?: string;
 }
 
 /** Per-route metadata with canonical URL, Open Graph and Twitter cards. */
-export function buildMetadata({ title, description, path, type = "website", publishedTime, keywords }: BuildMetadataInput): Metadata {
+export function buildMetadata({ title, description, path, type = "website", publishedTime, keywords, image }: BuildMetadataInput): Metadata {
   const url = `${siteConfig.url}${path === "/" ? "" : path}`;
+  const ogImage = image?.trim() ? image : siteConfig.ogImage;
   return {
     title,
     description,
@@ -25,14 +28,14 @@ export function buildMetadata({ title, description, path, type = "website", publ
       siteName: siteConfig.name,
       type,
       locale: siteConfig.locale,
-      images: [{ url: siteConfig.ogImage, width: 1200, height: 632, alt: `${siteConfig.name} — ${siteConfig.tagline}` }],
+      images: [{ url: ogImage, width: 1200, height: 632, alt: `${siteConfig.name} — ${siteConfig.tagline}` }],
       ...(publishedTime ? { publishedTime } : {}),
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [siteConfig.ogImage],
+      images: [ogImage],
     },
     robots: { index: true, follow: true },
   };

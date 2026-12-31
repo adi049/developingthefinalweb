@@ -30,6 +30,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title: `${project.title} — Case Study`,
     description: project.description,
     path: `/work/${project.slug}`,
+    image: project.cover?.src,
   });
 }
 

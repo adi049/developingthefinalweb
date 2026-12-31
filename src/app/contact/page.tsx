@@ -69,7 +69,7 @@ export default async function ContactPage({ searchParams }: SearchParams) {
             Let’s build what <span className="text-champagne-gradient">comes next.</span>
           </>
         }
-        description="Tell us about your business and what you need. One honest conversation is all it takes to begin — websites, automation, creative or growth."
+        description="Tell us what you are building, improving or automating. Every enquiry is read by a human — expect a thoughtful reply about scope and next steps, not a sales script."
       />
 
       <section className="mesh-light px-4 py-16 sm:px-6 md:px-10 md:py-20" aria-label="Contact Managed By Luna">

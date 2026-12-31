@@ -53,3 +53,18 @@ Vercel keeps previous deployments: **Deployments → ⋯ → Promote to Producti
 
 - Admin uploads (TUS resumable) and the Telegram webhook work as normal Vercel serverless/route handlers; no custom server code is required.
 - Keep Preview deployments' env secrets scoped: don't put production secrets on Preview if untrusted previews exist.
+
+## 7. Custom domain + SSL
+
+1. Vercel → project → **Settings → Domains** → add your domain (apex and/or `www`).
+2. At your DNS host add exactly the record(s) Vercel displays (typically `A` → `76.76.21.21` for the apex and `CNAME` → `cname.vercel-dns.com` for `www`). Wait for **Valid Configuration**.
+3. **SSL is automatic**: Vercel provisions and renews the HTTPS certificate — no certificate files or SSL settings to manage.
+4. Set `NEXT_PUBLIC_SITE_URL=https://YOUR-DOMAIN` (Production) and redeploy so canonical/OG/sitemap URLs use the domain.
+5. Re-register the Telegram webhook on the final domain (see `TELEGRAM_SETUP.md` §4) and re-check `/api/health`.
+
+## 8. Backup & recovery
+
+- **Code/sites:** every deployment is immutable on Vercel (rollback = promote previous, §5). Source of truth for code is GitHub.
+- **Database content:** Supabase manages backups/restore points per your plan (Dashboard → Project Settings → Database → Backups; point-in-time recovery depends on plan tier). The `supabase db push` workflow only applies pending migrations — it never resets data.
+- **Manual export:** Table Editor export or SQL queries in the dashboard; verify a restore on a scratch project once after go-live (see `GO_LIVE_CHECKLIST.md`).
+- **Media files:** live in Supabase Storage buckets (`media-private`/`media-public`); include bucket contents in any full-project backup/export you schedule.

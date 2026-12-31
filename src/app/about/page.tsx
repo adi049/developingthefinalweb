@@ -10,6 +10,15 @@ import { CtaBand } from "@/components/sections/cta-band";
 import { buildMetadata } from "@/lib/seo";
 import { siteConfig } from "@/config/site";
 import { departments, staticContent } from "@/lib/repositories";
+import { DEPARTMENTS as STATIC_DEPARTMENTS } from "@/data/services";
+import { cn } from "@/lib/utils";
+
+const ACCENT_TEXT_DARK: Record<string, string> = {
+  gold: "text-gold-pale/90",
+  violet: "text-[#c4b5fd]",
+  crimson: "text-[#fb7185]",
+  electric: "text-electric-bright",
+};
 
 export const metadata: Metadata = buildMetadata({
   title: "About the Studio",
@@ -38,6 +47,9 @@ export const revalidate = 60;
 
 export default async function AboutPage() {
   const [TEAM, DEPARTMENTS] = await Promise.all([staticContent.team(), departments.list()]);
+  // Display count falls back to the static catalogue only when the repository
+  // list is empty (production without database configuration) — never shows 0.
+  const capabilityCount = (DEPARTMENTS.length ? DEPARTMENTS : STATIC_DEPARTMENTS).reduce((n, d) => n + d.capabilities.length, 0);
   return (
     <>
       <PageHero
@@ -149,7 +161,7 @@ export default async function AboutPage() {
             eyebrow="Capabilities"
             title={
               <>
-                Four departments, <span className="text-champagne-gradient">forty ways to help.</span>
+                Four departments, <span className="text-champagne-gradient">{capabilityCount} ways to help.</span>
               </>
             }
             description="Most engagements blend departments: a website from Digital, the content rhythm from Creative, and the automation that ties them together."
@@ -162,7 +174,7 @@ export default async function AboutPage() {
                     <h3 className="font-display text-2xl font-bold tracking-[0.04em] uppercase">{dept.name.replace("LUNA ", "Luna ")}</h3>
                     <span className="font-mono text-sm text-gold-pale/80">{dept.index}</span>
                   </div>
-                  <p className="mt-1 font-cinzel text-[11px] tracking-[0.26em] text-gold-pale/90 uppercase">{dept.title}</p>
+                  <p className={cn("mt-1 font-cinzel text-[11px] tracking-[0.26em] uppercase", ACCENT_TEXT_DARK[dept.accent] ?? "text-gold-pale/90")}>{dept.title}</p>
                   <p className="mt-3.5 text-[15px] leading-relaxed text-ivory/70">{dept.strapline}</p>
                   <span className="mt-6 inline-flex items-center gap-2 font-cinzel text-[11px] font-bold tracking-[0.22em] text-gold-pale uppercase">
                     Explore Department <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />

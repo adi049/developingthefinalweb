@@ -77,6 +77,11 @@ export const FAQS: FaqItem[] = [
       "We plan a monthly calendar (reels, posts, carousels, stories), edit your raw photos and footage into on-brand content, write SEO-conscious captions, publish on schedule, and handle community and inquiry management. You approve the plan; we run the rhythm.",
   },
   {
+    question: "Do you shoot photos and videos for us?",
+    answer:
+      "Our editing and content services work from footage you provide — phone videos, product photos and clips you already have. That keeps costs predictable and quality in your hands. If you need a shoot day arranged, tell us what you have in mind during Discovery and we will discuss realistic options honestly rather than overselling production we do not control.",
+  },
+  {
     question: "Do you guarantee rankings, virality or revenue?",
     answer:
       "No — and you should be cautious of anyone who does. We guarantee disciplined work: sound technical foundations, honest targeting, structured content and reporting you can verify. Outcomes depend on your market and execution together; our job is to make yours measurably stronger.",

@@ -85,13 +85,21 @@ export function HomeHero() {
       <div ref={artRef} className="pointer-events-none absolute inset-y-0 right-0 hidden w-[62%] md:block lg:w-[56%]">
         <LiquidCrescent />
       </div>
-      {/* Mobile / tablet artwork wash */}
+      {/* Mobile / tablet artwork wash — deliberately rich without WebGL:
+          brand artwork under a colour wash, an animated liquid blob and
+          floating glass, all CSS/transform-only. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 md:hidden">
-        <Image src={siteConfig.crescentArtwork} alt="" width={900} height={1350} priority className="h-full w-full object-cover opacity-30 [mask-image:linear-gradient(180deg,#000_30%,transparent_85%)]" />
+        <Image src={siteConfig.crescentArtwork} alt="" width={900} height={1350} priority className="h-full w-full object-cover opacity-45 [mask-image:linear-gradient(180deg,#000_35%,transparent_88%)]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-electric/25 via-transparent to-crimson/20" />
+        <div className="animate-blob absolute top-[10%] right-[-18%] h-64 w-64 rounded-full bg-gradient-to-br from-royal/50 via-crimson/35 to-gold/30 blur-2xl" />
+        <div className="animate-drift absolute bottom-[16%] left-[-22%] h-56 w-56 rounded-full bg-electric/25 blur-3xl" />
       </div>
       <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-abyss/75 via-abyss/30 to-transparent" />
       <div aria-hidden className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-abyss to-transparent" />
 
+      {/* Floating glass depth accents (mobile pair, smaller) */}
+      <FloatingGlassElement shape="orb" tint="electric" className="top-[13%] right-[10%] h-10 w-10 md:hidden" delay="0.6s" />
+      <FloatingGlassElement shape="ring" className="top-[30%] right-[4%] h-12 w-12 md:hidden" delay="1.7s" />
       {/* Floating glass depth accents (desktop) */}
       <FloatingGlassElement shape="orb" tint="gold" className="top-[22%] right-[38%] hidden h-16 w-16 lg:block" delay="0.8s" />
       <FloatingGlassElement shape="shard" tint="electric" className="top-[62%] right-[9%] hidden h-20 w-20 lg:block" delay="2.1s" />
@@ -105,12 +113,12 @@ export function HomeHero() {
         </motion.p>
 
         <motion.h1 {...rise(0.22)} className="mt-7 max-w-3xl font-display text-[clamp(2.7rem,7.2vw,5.4rem)] leading-[1.02] font-extrabold tracking-[-0.02em] text-balance">
-          We build digital experiences that{" "}
-          <span className="text-iridescent-gradient">move businesses forward.</span>
+          Digital presence. Intelligent systems.{" "}
+          <span className="text-iridescent-gradient">Creative growth.</span>
         </motion.h1>
 
         <motion.p {...rise(0.36)} className="mt-6 max-w-xl text-base leading-relaxed text-ivory/75 sm:text-lg">
-          Technology, creativity and intelligent solutions, designed to help ambitious businesses grow.
+          We bring technology, intelligent automation, creative execution and digital strategy together to help ambitious businesses build what comes next.
         </motion.p>
 
         <motion.div {...rise(0.5)} className="mt-10 flex flex-wrap items-center gap-3.5">

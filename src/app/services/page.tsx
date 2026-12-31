@@ -6,12 +6,13 @@ import { Reveal } from "@/components/motion/reveal";
 import { CtaBand } from "@/components/sections/cta-band";
 import { buildMetadata } from "@/lib/seo";
 import { departments } from "@/lib/repositories";
+import { DEPARTMENTS as STATIC_DEPARTMENTS } from "@/data/services";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = buildMetadata({
   title: "Services — Digital, AI Automation, Creative & Growth",
   description:
-    "Explore forty services across four Luna departments: Luna Digital, Luna Automate, Luna Creative and Luna Growth. Websites, AI, content, SEO and ads — one studio.",
+    "Explore 68 services across four Luna departments: Luna Digital, Luna Automate, Luna Creative and Luna Growth. Websites, AI, content, SEO and ads — one studio.",
   path: "/services",
 });
 
@@ -24,10 +25,21 @@ const ACCENT_CHIP: Record<string, string> = {
   electric: "bg-electric/12 text-electric",
 };
 
+/** Department identity for the dark catalogue panel (Digital=electric, Automate=violet, Creative=crimson, Growth=gold). */
+const ACCENT_PANEL: Record<string, { glow: string; icon: string }> = {
+  gold: { glow: "bg-gold/25", icon: "from-gold-bright to-[#8a5f14] text-[#241a05]" },
+  violet: { glow: "bg-royal/45", icon: "from-violet-brand to-electric text-white" },
+  crimson: { glow: "bg-crimson/35", icon: "from-crimson-bright to-crimson text-white" },
+  electric: { glow: "bg-electric/35", icon: "from-electric-bright to-electric text-white" },
+};
+
 export const revalidate = 60;
 
 export default async function ServicesPage() {
   const DEPARTMENTS = await departments.list();
+  // Falls back to the static catalogue count only when the repository list is
+  // empty (production without database configuration) — never shows 0.
+  const totalServices = (DEPARTMENTS.length ? DEPARTMENTS : STATIC_DEPARTMENTS).reduce((n, d) => n + d.capabilities.length, 0);
   return (
     <>
       <PageHero
@@ -38,7 +50,7 @@ export default async function ServicesPage() {
             Everything your presence needs. <span className="text-champagne-gradient">Nothing it doesn’t.</span>
           </>
         }
-        description="Forty services across four departments. Start with one department, or let us compose the blend your business actually needs."
+        description={`${totalServices} services across four departments. Start with one department, or let us compose the blend your business actually needs.`}
       />
 
       <section className="mesh-light px-4 py-20 sm:px-6 md:px-10 md:py-24" aria-label="Service departments">
@@ -50,9 +62,10 @@ export default async function ServicesPage() {
                 <article id={dept.slug} className="scroll-mt-28 overflow-hidden rounded-[1.5rem] glass-frosted shadow-lift">
                   <div className="grid lg:grid-cols-12">
                     <div className="mesh-dark relative overflow-hidden p-8 text-ivory sm:p-10 lg:col-span-4">
-                      <div aria-hidden className="pointer-events-none absolute -right-20 -bottom-24 h-64 w-64 rounded-full bg-gold/15 blur-3xl" />
+                      <div aria-hidden className={cn("pointer-events-none absolute -right-20 -bottom-24 h-64 w-64 rounded-full blur-3xl", ACCENT_PANEL[dept.accent]?.glow)} />
+                      <div aria-hidden className={cn("pointer-events-none absolute -top-24 -left-16 h-48 w-48 rounded-full blur-3xl", ACCENT_PANEL[dept.accent]?.glow)} />
                       <div className="relative">
-                        <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-gold-bright to-[#8a5f14] text-[#241a05]">
+                        <span className={cn("inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br shadow-glass-dark", ACCENT_PANEL[dept.accent]?.icon)}>
                           <Icon className="h-7 w-7" aria-hidden />
                         </span>
                         <p className="mt-6 font-mono text-xs tracking-[0.3em] text-gold-pale/80">{dept.index} — DEPARTMENT</p>

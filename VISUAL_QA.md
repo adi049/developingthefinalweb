@@ -188,3 +188,35 @@ chunks), not a code defect — a fresh dev server serves all routes 200.
 5. Mobile hero composition uses the artwork wash + CSS glass (no WebGL)
    by design; verify typography hierarchy on small screens in a browser.
 6. Luna AI panel is visual preparation only — no chat backend (Phase 3).
+   *(Superseded: Phase 3 shipped the real backend/chat; see addendum below.)*
+
+## Final Master Completion sprint — addendum (2026-12-31)
+
+Code-level visual changes in this sprint, verified by build/smoke (not
+screenshots — see tooling note):
+
+- **Locked hero copy** adopted exactly: “Digital presence. Intelligent
+  systems. Creative growth.” + the brief supporting sentence.
+- **Department colour identities** made visible in the surfaces themselves:
+  Luna Digital = electric blue, Luna Automate = violet, Luna Creative =
+  crimson, Luna Growth = gold. Applied via `PageHero` accent environments
+  (dept + capability pages), services-catalogue panel glows/icons,
+  homepage department card labels/glows, and About capability accents.
+  Accent values corrected in data + migration `0005` for the database.
+- **Mobile hero richness** (no WebGL forced): stronger crescent-artwork
+  wash under an electric→crimson colour wash, an animated liquid blob,
+  a drifting electric nebula, and two floating glass elements — all
+  CSS/transform-only, `prefers-reduced-motion` respected by existing gates.
+- **Service catalogue** expanded 40 → 68 capabilities (new pages inherit
+  the dept-tinted heroes automatically). Creative copy now states plainly
+  that editing/management works from client-provided footage.
+- **SEO**: project and blog pages now emit their own cover images as
+  OG/Twitter images when available.
+
+**Screenshot tooling re-checked this sprint:** still unavailable — no
+system browser binaries, `libnspr4` absent (`ldconfig` count 0), no
+Playwright/Puppeteer packages, apt indexes unreachable. I therefore do
+**not** claim screenshot verification for this sprint either. The owner
+pass in `docs/FINAL_HANDOVER.md` §12 is the required human visual check
+(desktop + 360/390/430/768/1024/1440/1920). Route/build/smoke evidence is
+recorded in `PHASE_STATUS.md`.

@@ -64,6 +64,7 @@ export default async function CapabilityPage({ params }: Params) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <PageHero
+        accent={department.accent}
         eyebrow={`${department.name} — ${department.title}`}
         breadcrumbs={[
           { label: "Home", href: "/" },

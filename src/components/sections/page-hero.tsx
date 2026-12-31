@@ -10,18 +10,28 @@ interface PageHeroProps {
   description?: string;
   breadcrumbs?: { label: string; href?: string }[];
   className?: string;
+  /** Department accent — tints the ambient environment (Digital=electric, Automate=violet, Creative=crimson, Growth=gold). */
+  accent?: "gold" | "crimson" | "violet" | "electric";
 }
 
-/** Dark cinematic header band for inner pages — carries the abyss/gold identity. */
-export function PageHero({ eyebrow, title, description, breadcrumbs, className }: PageHeroProps) {
+const ACCENT_ENV: Record<NonNullable<PageHeroProps["accent"]>, { primary: string; secondary: string; blob: string }> = {
+  gold: { primary: "bg-gold/25", secondary: "bg-crimson/20", blob: "from-gold/35 via-crimson/25 to-gold-pale/20" },
+  violet: { primary: "bg-royal/40", secondary: "bg-electric/25", blob: "from-violet-brand/45 via-electric/30 to-crimson/25" },
+  crimson: { primary: "bg-crimson/35", secondary: "bg-gold/20", blob: "from-crimson/40 via-crimson-bright/30 to-gold/30" },
+  electric: { primary: "bg-electric/35", secondary: "bg-royal/30", blob: "from-electric/40 via-electric-bright/30 to-royal/35" },
+};
+
+/** Dark cinematic header band for inner pages — carries the abyss/gold identity, optionally tinted per department. */
+export function PageHero({ eyebrow, title, description, breadcrumbs, className, accent }: PageHeroProps) {
+  const env = accent ? ACCENT_ENV[accent] : null;
   return (
     <section className={cn("mesh-dark noise-overlay relative overflow-hidden pt-36 pb-16 text-ivory sm:pt-40 md:pb-20", className)}>
       <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold-bright/50 to-transparent" />
-      <div aria-hidden className="animate-drift pointer-events-none absolute -top-40 right-[-10%] h-[28rem] w-[28rem] rounded-full bg-royal/30 blur-3xl" />
-      <div aria-hidden className="pointer-events-none absolute bottom-[-30%] left-[-8%] h-96 w-96 rounded-full bg-crimson/20 blur-3xl" />
+      <div aria-hidden className={cn("animate-drift pointer-events-none absolute -top-40 right-[-10%] h-[28rem] w-[28rem] rounded-full blur-3xl", env ? env.primary : "bg-royal/30")} />
+      <div aria-hidden className={cn("pointer-events-none absolute bottom-[-30%] left-[-8%] h-96 w-96 rounded-full blur-3xl", env ? env.secondary : "bg-crimson/20")} />
       <div aria-hidden className="pointer-events-none absolute top-1/3 left-1/2 h-56 w-[36rem] -translate-x-1/2 rounded-full bg-gold/10 blur-3xl" />
       <div aria-hidden className="pointer-events-none absolute top-[12%] right-[14%] hidden lg:block">
-        <div className="liquid-distort-soft animate-blob h-44 w-44 bg-gradient-to-br from-electric/25 via-royal/25 to-gold/20 blur-2xl" />
+        <div className={cn("liquid-distort-soft animate-blob h-44 w-44 blur-2xl bg-gradient-to-br", env ? env.blob : "from-electric/25 via-royal/25 to-gold/20")} />
       </div>
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 md:px-10">
         {breadcrumbs && (

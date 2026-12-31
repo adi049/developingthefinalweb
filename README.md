@@ -50,8 +50,8 @@ Supabase renders empty content by design — never silent stale data.
 
 - `/` — Home (liquid-glass hero with lazy Three.js crescent, departments, selected work, process, industries, why Luna, team, FAQ, CTA)
 - `/about` — studio story, beliefs, capabilities, team, approach
-- `/services` — catalogue of 4 departments / 40 services
-- `/services/[department]`, `/services/[department]/[capability]` — department + 40 service pages
+- `/services` — catalogue of 4 departments / 68 services
+- `/services/[department]`, `/services/[department]/[capability]` — department + 68 service pages
 - `/work` + `/work/[slug]` — portfolio (filters/search) + case studies (verified live projects)
 - `/industries` + `/industries/[slug]` — six industry guides
 - `/process` — interactive project journey

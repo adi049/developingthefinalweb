@@ -39,6 +39,27 @@ const ACCENT_CHIP: Record<string, string> = {
   electric: "bg-electric/12 text-electric group-hover:bg-electric/20",
 };
 
+const ACCENT_HOVER_BORDER: Record<string, string> = {
+  gold: "hover:border-gold/70",
+  violet: "hover:border-royal/60",
+  crimson: "hover:border-crimson/60",
+  electric: "hover:border-electric/60",
+};
+
+const ACCENT_HOVER_TEXT: Record<string, string> = {
+  gold: "group-hover:text-[#8a5f14]",
+  violet: "group-hover:text-royal",
+  crimson: "group-hover:text-crimson",
+  electric: "group-hover:text-electric",
+};
+
+const ACCENT_SOFT: Record<string, string> = {
+  gold: "bg-gold/15 text-[#7c5410]",
+  violet: "bg-royal/12 text-royal",
+  crimson: "bg-crimson/12 text-crimson",
+  electric: "bg-electric/12 text-electric",
+};
+
 export default async function DepartmentPage({ params }: Params) {
   const { department: slug } = await params;
   const dept = await departmentsRepo.getBySlug(slug);
@@ -50,6 +71,7 @@ export default async function DepartmentPage({ params }: Params) {
   return (
     <>
       <PageHero
+        accent={dept.accent}
         eyebrow={`${dept.index} — ${dept.name}`}
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Services", href: "/services" }, { label: dept.name.replace("LUNA ", "Luna ") }]}
         title={
@@ -76,13 +98,13 @@ export default async function DepartmentPage({ params }: Params) {
               <Reveal key={cap.slug} delay={(i % 3) * 100}>
                 <Link
                   href={`/services/${dept.slug}/${cap.slug}`}
-                  className="group flex h-full flex-col rounded-[var(--radius-card)] glass-frosted p-7 transition-all duration-500 hover:-translate-y-1.5 hover:border-gold/60 hover:shadow-lift"
+                  className={cn("group flex h-full flex-col rounded-[var(--radius-card)] glass-frosted p-7 transition-all duration-500 hover:-translate-y-1.5 hover:shadow-lift", ACCENT_HOVER_BORDER[dept.accent])}
                   aria-label={`Learn more about ${cap.title}`}
                 >
                   <span className={cn("inline-flex w-fit rounded-full px-3 py-1.5 font-cinzel text-[9px] font-bold tracking-[0.2em] uppercase transition-colors", ACCENT_CHIP[dept.accent])}>
                     {dept.name}
                   </span>
-                  <h2 className="mt-4 font-display text-[1.3rem] leading-snug font-bold text-ink transition-colors group-hover:text-crimson">{cap.title}</h2>
+                  <h2 className={cn("mt-4 font-display text-[1.3rem] leading-snug font-bold text-ink transition-colors", ACCENT_HOVER_TEXT[dept.accent])}>{cap.title}</h2>
                   <p className="mt-2.5 flex-1 text-sm leading-relaxed text-ink-soft">{cap.summary}</p>
                   <span className="mt-6 inline-flex items-center gap-2 font-cinzel text-[11px] font-bold tracking-[0.2em] text-ink uppercase">
                     View Service <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
@@ -106,7 +128,7 @@ export default async function DepartmentPage({ params }: Params) {
               <ul className="grid gap-3 sm:grid-cols-2 lg:col-span-7" aria-label="Engagement steps">
                 {["Discovery conversation", "Itemised proposal & scope", "Design & build milestones", "Review rounds with you", "Launch checks", "Ongoing support & reporting"].map((step) => (
                   <li key={step} className="flex items-center gap-3 rounded-xl border border-line bg-ivory px-4 py-3.5 text-sm font-medium text-ink">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold/15 text-[#7c5410]">
+                      <span className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-full", ACCENT_SOFT[dept.accent])}>
                       <Check className="h-4 w-4" aria-hidden />
                     </span>
                     {step}

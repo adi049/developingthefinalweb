@@ -40,11 +40,11 @@ export const metadata: Metadata = buildMetadata({
 });
 
 const DEPT_ICONS: Record<string, typeof Code2> = { "luna-digital": Code2, "luna-automate": Bot, "luna-creative": Clapperboard, "luna-growth": TrendingUp };
-const DEPT_CARD_STYLES: Record<string, { ring: string; chip: string; chipDark: string; glow: string }> = {
-  gold: { ring: "hover:border-gold/60", chip: "bg-gold/12 text-[#7c5410]", chipDark: "from-gold-bright/40", glow: "from-gold/25" },
-  violet: { ring: "hover:border-royal/50", chip: "bg-royal/10 text-royal", chipDark: "from-violet-brand/50", glow: "from-royal/25" },
-  crimson: { ring: "hover:border-crimson/50", chip: "bg-crimson/10 text-crimson", chipDark: "from-crimson-bright/45", glow: "from-crimson/25" },
-  electric: { ring: "hover:border-electric/50", chip: "bg-electric/10 text-electric", chipDark: "from-electric-bright/45", glow: "from-electric/25" },
+const DEPT_CARD_STYLES: Record<string, { ring: string; chip: string; chipDark: string; glow: string; labelText: string }> = {
+  gold: { ring: "hover:border-gold/70", chip: "bg-gold/15 text-[#7c5410]", chipDark: "from-gold-bright/50", glow: "from-gold/40", labelText: "text-[#8a5f14]" },
+  violet: { ring: "hover:border-royal/60", chip: "bg-royal/12 text-royal", chipDark: "from-violet-brand/60", glow: "from-royal/35", labelText: "text-royal" },
+  crimson: { ring: "hover:border-crimson/60", chip: "bg-crimson/12 text-crimson", chipDark: "from-crimson-bright/55", glow: "from-crimson/35", labelText: "text-crimson" },
+  electric: { ring: "hover:border-electric/60", chip: "bg-electric/12 text-electric", chipDark: "from-electric-bright/55", glow: "from-electric/35", labelText: "text-electric" },
 };
 
 const INDUSTRY_AMBIENT = [
@@ -149,7 +149,7 @@ export default async function HomePage() {
                       <h3 className="mt-7 font-display text-[clamp(1.7rem,3vw,2.3rem)] leading-[1.08] font-extrabold tracking-[-0.015em] text-ink">
                         {dept.name.replace("LUNA ", "Luna ")}
                       </h3>
-                      <p className="mt-2 font-mono text-[11px] font-medium tracking-[0.26em] text-gold uppercase">{dept.title}</p>
+                      <p className={cn("mt-2 font-mono text-[11px] font-medium tracking-[0.26em] uppercase", style.labelText)}>{dept.title}</p>
                       <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ink-soft">{dept.strapline}</p>
                       <ul className="mt-6 flex flex-wrap gap-2" aria-label={`${dept.name} capabilities`}>
                         {dept.capabilities.slice(0, 5).map((c) => (

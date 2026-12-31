@@ -327,6 +327,69 @@ create admin), `docs/setup/OPENAI_SETUP.md`, `docs/setup/TELEGRAM_SETUP.md`,
 then work through `docs/operations/GO_LIVE_CHECKLIST.md` and update this
 table with real results.
 
+## Final Master Completion — audit + finalization ✅ code complete (live connections pending owner config)
+
+Full-sprint audit of the actual implementation (not docs): all Phase 1–3
+features confirmed present and working in code; gaps below were closed
+without removing or replacing working features.
+
+### Closed in this sprint
+
+- **Locked brand direction made visible:** department accents corrected to
+  the Part 2 mapping (Digital = electric, Automate = violet, Creative =
+  crimson, Growth = gold) in `src/data/services.ts` + migration `0005`;
+  `PageHero` gained dept-tinted ambient environments; services-catalogue
+  panels, dept-page cards and homepage dept labels now carry their dept
+  colour in glows/icons/borders, not just chips.
+- **Hero:** exact brief headline (“Digital presence. Intelligent systems.
+  Creative growth.”) + supporting sentence; **mobile treatment enriched**
+  (colour-washed artwork, animated liquid blob, drifting nebula, floating
+  glass) while keeping the no-WebGL-on-mobile rule.
+- **Service catalogue completed:** 40 → **68 capabilities** (Digital 16,
+  Automate 14, Creative 21, Growth 17) in data + idempotent migration
+  `0005_final_catalogue.sql` (28 inserts + 2 accent updates; additive).
+  Creative copy now states editing/management uses **client-provided
+  footage** (no in-house shooting claim); matching FAQ added.
+- **SEO:** project/blog pages emit their own cover as OG/Twitter image
+  when available (`buildMetadata` image param).
+- **Docs:** `docs/FINAL_HANDOVER.md` (owner runbook incl. custom domain,
+  SSL, backups), Vercel custom-domain/backup sections; VISUAL_QA addendum.
+
+### Deliberate decisions (documented, not oversights)
+
+- **No Testimonials module/content:** no genuine, permissioned testimonials
+  exist to publish; fabricating any would violate the standing honesty
+  rule (homepage/tests conditionals in the brief agree). Revisit only with
+  real testimonials (`docs/FINAL_HANDOVER.md` §12.8).
+- **No file moves** for the suggested `src/hooks|types|utils` layout:
+  `src/lib/types.ts`/`utils.ts`/`repositories.ts` already serve those
+  roles with stable imports — moving would be churn without benefit.
+
+### Verification (actually executed, this environment)
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` / `typecheck` | ✅ clean (see final run below) |
+| `npm run build` | ✅ success — 68 service-capability routes generate |
+| Migrations 0001–0005 on local PostgreSQL 16.2 | ✅ all apply cleanly; pgTAP **49 + 19 assertions, 0 failures** re-run after 0005 |
+| `npm run validate:env` | ✅ (names only; missing-core exit 1 when unconfigured) |
+| Route smokes (new hero copy + sample new pages via dev server) | ✅ (see below) |
+| Screenshots | ⚠️ **still unavailable** — re-checked: no browser binaries, `libnspr4` absent, apt unreachable. Not claimed. Owner visual pass required (`FINAL_HANDOVER` §12.7) |
+| Live Supabase/OpenAI/Telegram/Docker | ⚠️ **not connected / not verified** — no credentials or Docker in sandbox; owner steps documented |
+
+### Final per-feature status
+
+| Area | Status |
+| --- | --- |
+| Public site, liquid glass, 3D crescent + mobile fallback, dept colour identities | **Implemented and tested (build/routes locally)** — visual screenshot pass *Not yet verified* (owner) |
+| Content (hero locked copy, dept/service/FAQ/process/contact copy, footage clarification) | **Implemented** (local data; DB-synced via migration 0005 + admin edits) |
+| Service catalogue (68 servicess) | **Implemented and tested (locally)** |
+| Portfolio/gallery/Admin CMS (all Phase 2 modules incl. AI Manager) | **Implemented** — live CRUD requires owner Supabase |
+| Supabase migrations 0001–0005 + RLS suites | **Implemented and tested (locally)** — live application *Requires owner configuration* |
+| Luna AI + Telegram bot | **Implemented but not externally connected** — *Requires owner configuration* |
+| Hosting readiness (Vercel/Node/Docker docs, health, env validation) | **Implemented**; Docker build *Not yet verified* |
+| Production deployment + custom domain | **Not yet verified** — Phase 4 (runbooks ready) |
+
 ## Explicitly NOT in Phase 2 (per brief; historical — superseded by Phase 3 above)
 
 OpenAI / Luna AI chatbot · Telegram bot, notifications or uploads were
